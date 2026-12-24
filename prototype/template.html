@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Farmers' markets</title>
+    <meta
+      name="claude:search"
+      content="Prototype map of Costa Rica's farmers' markets (ferias del agricultor). Hovering over a province shows its markets, with a day filter; below, pick a month or a product to see what is in season and its suggested price. Cream map on dark green with mango and tomato. Also: ferias, seasonal produce calendar."
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Grandstander:wght@800&family=Figtree:wght@400;600;700&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fff, #0c2418);
+        --ink: light-dark(#14301f, #f3f1dc);
+        --sub: light-dark(#4b6152, #b5c7b2);
+        --line: light-dark(#d6dfd3, #2b4b38);
+        --leaf: light-dark(#1f7d3f, #6fd08a);
+        --tomato: light-dark(#c62f18, #ff8a70);
+        --mango: #ffb524;
+        --sea: #12402b;
+        --cream: #f6eccb;
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.5 Figtree,
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      h1,
+      h2,
+      h3 {
+        font:
+          800 clamp(32px, 4.6vw, 48px)/1.05 Grandstander,
+          Figtree,
+          sans-serif;
+        margin: 0;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: clamp(28px, 3.8vw, 38px);
+      }
+      h3 {
+        font-size: 22px;
+      }
+      p {
+        margin: 0;
+        max-width: 68ch;
+      }
+      .band {
+        padding: clamp(24px, 3.6vw, 46px) max(4vw, 16px);
+      }
+      .in {
+        max-width: 1240px;
+        margin: auto;
+        display: grid;
+        gap: 18px;
+      }
+      button,
+      select {
+        font:
+          600 16px Figtree,
+          system-ui,
+          sans-serif;
+        min-height: 44px;
+        cursor: pointer;
+        border-radius: 8px;
+      }
+      :focus-visible {
+        outline: 3px solid var(--tomato);
+        outline-offset: 2px;
+      }
+      a {
+        color: inherit;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chips button {
+        border: 2px solid currentColor;
+        background: none;
+        color: inherit;
+        padding: 0 12px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <style>
+      #map {
+        background: var(--sea);
+        color: var(--cream);
+      }
+      #map .chips [aria-pressed="true"] {
+        background: var(--mango);
+        border-color: var(--mango);
+        color: #14301f;
+      }
+      #map :focus-visible {
+        outline-color: var(--mango);
+      }
+      .two {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: 26px;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: clamp(300px, 54vw, 560px);
+      }
+      .t {
+        fill: var(--cream);
+        stroke: var(--sea);
+        stroke-width: 1.6;
+        vector-effect: non-scaling-stroke;
+        cursor: pointer;
+        transition: fill 0.15s;
+      }
+      .t.on {
+        fill: var(--mango);
+      }
+      .p {
+        fill: #c62f18;
+        stroke: #fff;
+        stroke-width: 1.2;
+        vector-effect: non-scaling-stroke;
+        cursor: pointer;
+      }
+      .p.off {
+        opacity: 0.2;
+        pointer-events: none;
+      }
+      .p.sel {
+        fill: #14301f;
+        stroke-width: 3;
+      }
+      svg text {
+        font:
+          700 17px Figtree,
+          sans-serif;
+        fill: #14301f;
+        text-anchor: middle;
+        pointer-events: none;
+        paint-order: stroke;
+        stroke: #f6eccb;
+        stroke-width: 4px;
+        stroke-linejoin: round;
+      }
+      #list {
+        list-style: none;
+        margin: 8px 0 0;
+        padding: 0;
+        overflow: auto;
+        max-height: clamp(300px, 46vw, 480px);
+      }
+      #list li {
+        border-top: 1px solid #f6eccb40;
+        padding: 9px 4px;
+      }
+      #list li.sel {
+        background: var(--cream);
+        color: #14301f;
+        padding-inline: 10px;
+        border-radius: 8px;
+      }
+      #list b {
+        font-size: 17px;
+      }
+      #list span {
+        display: block;
+        font-size: 15px;
+      }
+      #list small {
+        font-size: 13px;
+        opacity: 0.85;
+      }
+      @media (max-width: 760px) {
+        .two {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        #list {
+          max-height: none;
+        }
+      }
+    </style>
+    <section id="map" class="band">
+      <div class="in">
+        <h1>Where is there a farmers' market?</h1>
+        <div
+          class="chips"
+          id="days"
+          role="group"
+          aria-label="Day of the week"
+        ></div>
+        <div class="two">
+          <div class="in">
+            <svg
+              id="svg"
+              role="img"
+              aria-label="Map of Costa Rica with markets by province"
+            ></svg>
+            <div
+              class="chips"
+              id="provs"
+              role="group"
+              aria-label="Province"
+            ></div>
+          </div>
+          <div>
+            <h2 id="ttl" aria-live="polite"></h2>
+            <p id="sub"></p>
+            <ul id="list"></ul>
+          </div>
+        </div>
+        <p>
+          There are 53 markets on the map and more are missing. Each dot marks
+          the town, not the entrance. Some data is from 2023 and hours change on
+          holidays: check before you go.
+        </p>
+      </div>
+    </section>
+    <style>
+      .sides {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 26px 44px;
+      }
+      .yes {
+        --c: var(--leaf);
+      }
+      .no {
+        --c: var(--tomato);
+      }
+      .sides h3 {
+        color: var(--c);
+        margin-bottom: 4px;
+      }
+      .r {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0 12px;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .r em {
+        font-style: normal;
+        font-weight: 700;
+        color: var(--c);
+      }
+      .r small {
+        grid-column: 1/-1;
+        font-size: 14px;
+        color: var(--sub);
+      }
+      #months [aria-pressed="true"] {
+        background: var(--mango);
+        border-color: var(--mango);
+        color: #14301f;
+      }
+      @media (max-width: 640px) {
+        .sides {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+    <section class="band">
+      <div class="in">
+        <h2 id="tmonth"></h2>
+        <div class="chips" id="months" role="group" aria-label="Month"></div>
+        <p>
+          The percentage compares that month's price with the same product's
+          typical level over the year.
+        </p>
+        <div class="sides">
+          <div class="yes">
+            <h3>Good time</h3>
+            <div id="yes"></div>
+          </div>
+          <div class="no">
+            <h3>Better to wait</h3>
+            <div id="no"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <style>
+      #prod {
+        background: var(--mango);
+        color: #14301f;
+      }
+      #prod select {
+        background: #14301f;
+        color: #fff;
+        border: 0;
+        padding: 0 14px;
+        font-size: 18px;
+        max-width: 100%;
+      }
+      .head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 18px;
+        align-items: center;
+      }
+      #bars {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: clamp(3px, 1vw, 12px);
+        height: 250px;
+      }
+      #bars div {
+        display: grid;
+        grid-template-rows: 1fr auto;
+        text-align: center;
+        font-weight: 600;
+        font-size: clamp(13px, 1.5vw, 16px);
+      }
+      #bars i {
+        align-self: end;
+        background: #14301f;
+        border-radius: 6px 6px 0 0;
+        opacity: 0.45;
+      }
+      #bars .min i {
+        background: #1f7d3f;
+        opacity: 1;
+      }
+      #bars .min {
+        font-weight: 700;
+      }
+      #res {
+        font-size: 19px;
+      }
+      #foot {
+        background: var(--sea);
+        color: var(--cream);
+        font-size: 15px;
+      }
+      #foot h2 {
+        font-size: 26px;
+      }
+    </style>
+    <section id="prod" class="band">
+      <div class="in">
+        <div class="head">
+          <h2>When should I buy</h2>
+          <select id="sel" aria-label="Product"></select>
+        </div>
+        <p id="res" aria-live="polite"></p>
+        <div id="bars"></div>
+      </div>
+    </section>
+    <footer id="foot" class="band">
+      <div class="in">
+        <h2>Where the data comes from</h2>
+        <p>
+          Markets: La Teja, with information from the Junta Nacional de Ferias;
+          the Junta's list; and local guides. Each market shows its source.
+        </p>
+        <p>
+          Season:
+          <a
+            href="https://www.pima.go.cr/wp-content/uploads/2026/05/Frutas-y-Hortalizas-Calendario-Estacionalidad-segun-Precios-para-el-ano-2026.pdf"
+            >PIMA 2026 calendar</a
+          >, with Cenada wholesale prices from 2018 to 2025. It is a trend, not
+          a forecast.
+        </p>
+        <p>
+          Prices: CNP suggested price lists for August 15–17, 2025 and September
+          4–6, 2026. They are from a single date, not an average or this week's
+          price.
+        </p>
+        <p>Provinces: Natural Earth.</p>
+      </div>
+    </footer>
+    <script>
+      {
+        /*DATA*/
+        const $ = (i) => document.getElementById(i),
+          D = [
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+          ],
+          M = [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December",
+          ];
+        let day = -1,
+          pinned = null,
+          hover = null,
+          dot = -1,
+          month = new Date().getMonth();
+        const ALL = [-15, -10, 880, 850];
+        const active = (m) => day < 0 || m[4].includes(day);
+        const CV = "Central Valley",
+          VALLEY = [395, 285, 205, 150];
+        const inside = (m, p) =>
+          !p ||
+          m[1] == p ||
+          (p == CV && m[2] > 395 && m[2] < 600 && m[3] > 285 && m[3] < 435);
+        const n = (p) => MKT.filter((m) => inside(m, p) && active(m)).length;
+        const markets = (x) => x + (x == 1 ? " market" : " markets");
+        const price = (p) =>
+          p[2]
+            ? `₡${String(p[2][0]).replace(/\B(?=(\d{3})+$)/g, ",")} per ${p[2][1]} (CNP, ${p[2][2]})`
+            : "";
+        // the map is drawn once; after that only classes and framing change
+        $("svg").innerHTML =
+          PROV.map(
+            (p) => `<path class="t" data-p="${p[0]}" d="${p[1]}"/>`,
+          ).join("") +
+          MKT.map(
+            (m, i) =>
+              `<circle class="p" data-p="${m[1]}" data-i="${i}" cx="${m[2]}" cy="${m[3]}"><title>${m[0]}</title></circle>`,
+          ).join("") +
+          LAB.map((l) => `<text x="${l[1]}" y="${l[2]}">${l[0]}</text>`).join(
+            "",
+          );
+        const paths = [...$("svg").querySelectorAll("path")],
+          dots = [...$("svg").querySelectorAll("circle")],
+          texts = [...$("svg").querySelectorAll("text")];
+        function frame() {
+          let v = pinned == CV ? VALLEY : ALL;
+          if (pinned && pinned != CV) {
+            const b = paths.find((c) => c.dataset.p == pinned).getBBox(),
+              l = MKT.filter((m) => m[1] == pinned),
+              x = l.map((m) => m[2]),
+              y = l.map((m) => m[3]);
+            let a = Math.min(...x),
+              c = Math.max(...x),
+              d = Math.min(...y),
+              e = Math.max(...y),
+              w = Math.max(c - a, e - d, 70) * 1.35;
+            w = Math.min(w, Math.max(b.width, b.height) * 1.1);
+            v = [(a + c - w) / 2, (d + e - w) / 2, w, w];
+          }
+          $("svg").setAttribute("viewBox", v.join(" "));
+          dots.forEach((c) => c.setAttribute("r", v[2] * 0.0105));
+          texts.forEach((t) => (t.style.display = pinned ? "none" : ""));
+        }
+        function paint() {
+          const p = hover || pinned;
+          paths.forEach((c) => c.classList.toggle("on", c.dataset.p == p));
+          dots.forEach((c, i) => {
+            c.classList.toggle(
+              "off",
+              !active(MKT[i]) || !inside(MKT[i], pinned),
+            );
+            c.classList.toggle("sel", i == dot);
+          });
+          $("days").innerHTML = [-1, 2, 4, 5, 6, 0]
+            .map(
+              (d) =>
+                `<button id="d${d}" data-d="${d}" aria-pressed="${d == day}">${d < 0 ? "Every day" : D[d]}</button>`,
+            )
+            .join("");
+          $("provs").innerHTML = [
+            ["", "Whole country"],
+            [CV, CV],
+            ...LAB.map((l) => [l[0], l[0]]),
+          ]
+            .map(
+              ([k, t], i) =>
+                `<button id="p${i}" data-p="${k}" aria-pressed="${k == (pinned || "")}">${t} ${n(k)}</button>`,
+            )
+            .join("");
+          $("ttl").textContent = p || "Whole country";
+          $("sub").textContent =
+            markets(n(p)) +
+            (day < 0 ? "" : " on " + D[day]) +
+            (pinned
+              ? ""
+              : p
+                ? ". Click to zoom in."
+                : ". Hover over a province or tap it.");
+          $("list").innerHTML = MKT.map((m, i) => [m, i])
+            .filter(([m]) => inside(m, p) && active(m))
+            .sort((a, b) => a[0][0].localeCompare(b[0][0], "es"))
+            .map(
+              ([m, i]) =>
+                `<li id="m${i}" class="${i == dot ? "sel" : ""}"><b>${m[0]}</b><span>${m[4].map((d) => D[d]).join(" and ")}. ${(m[5] || "Hours to be confirmed").replace(/\.$/, "")}. ${m[6]}</span><small>${p ? "" : m[1] + ". "}Source: ${m[7]}</small></li>`,
+            )
+            .join("");
+        }
+        const pin = (p) => {
+          pinned = p || null;
+          hover = null;
+          dot = -1;
+          frame();
+          paint();
+        };
+        $("svg").onpointerover = (e) => {
+          if (e.pointerType == "touch" || pinned) return;
+          const p = e.target.dataset?.p || null;
+          if (p != hover) {
+            hover = p;
+            paint();
+          }
+        };
+        $("svg").onpointerleave = () => {
+          if (hover) {
+            hover = null;
+            paint();
+          }
+        };
+        $("svg").onclick = (e) => {
+          const t = e.target.dataset || {};
+          if (!t.p) return;
+          if (t.p != pinned) pin(t.p);
+          if (t.i) {
+            dot = +t.i;
+            paint();
+            const l = $("list"),
+              m = $("m" + dot);
+            l.scrollTop = m.offsetTop - l.offsetTop - 20;
+          }
+        };
+        $("days").onclick = (e) => {
+          const b = e.target.closest("button");
+          if (b) {
+            day = +b.dataset.d;
+            dot = -1;
+            paint();
+            $("d" + day).focus();
+          }
+        };
+        $("provs").onclick = (e) => {
+          const b = e.target.closest("button");
+          if (b) {
+            const i = b.id;
+            pin(b.dataset.p);
+            $(i).focus();
+          }
+        };
+        function season() {
+          $("tmonth").textContent = "What to buy in " + M[month];
+          $("months").innerHTML = M.map(
+            (m, i) =>
+              `<button id="mo${i}" data-m="${i}" aria-pressed="${i == month}">${m.slice(0, 3)}</button>`,
+          ).join("");
+          const o = PRD.map((p) => [
+            p,
+            Math.round((p[3][month] - 1) * 100),
+          ]).sort((a, b) => a[1] - b[1]);
+          const row = ([p, x]) =>
+            `<div class="r"><b>${p[0]}</b><em>${Math.abs(x)}% ${x < 0 ? "cheaper" : "pricier"}</em><small>${price(p) || "No suggested price"}</small></div>`;
+          $("yes").innerHTML = o
+            .filter((x) => x[1] < 0)
+            .slice(0, 8)
+            .map(row)
+            .join("");
+          $("no").innerHTML = o
+            .filter((x) => x[1] > 0)
+            .slice(-8)
+            .reverse()
+            .map(row)
+            .join("");
+        }
+        $("months").onclick = (e) => {
+          const b = e.target.closest("button");
+          if (b) {
+            month = +b.dataset.m;
+            season();
+            $("mo" + month).focus();
+          }
+        };
+        function product() {
+          const p = PRD[$("sel").value],
+            v = p[3],
+            lo = Math.min(...v),
+            hi = Math.max(...v),
+            k = v.indexOf(lo),
+            c = v.indexOf(hi);
+          $("res").innerHTML =
+            `Its best month is <b>${M[k]}</b> (${Math.round((1 - lo) * 100)}% below typical) and the priciest is ${M[c]} (${Math.round((hi - 1) * 100)}% above). ${p[2] ? "Suggested price: " + price(p) + "." : "We did not find a suggested price."}`;
+          $("bars").innerHTML = v
+            .map(
+              (x, i) =>
+                `<div class="${i == k ? "min" : ""}" title="${M[i]}: ${Math.round((x - 1) * 100)}%"><i style="height:${(x / hi) * 100}%"></i>${M[i].slice(0, 3)}</div>`,
+            )
+            .join("");
+        }
+        $("sel").innerHTML = PRD.map((p, i) => [p[0], i])
+          .sort((a, b) => a[0].localeCompare(b[0], "en"))
+          .map(
+            ([t, i]) =>
+              `<option value="${i}"${t == "Carrot" ? " selected" : ""}>${t}</option>`,
+          )
+          .join("");
+        $("sel").onchange = product;
+        frame();
+        paint();
+        season();
+        product();
+      }
+    </script>
+  </body>
+</html>
