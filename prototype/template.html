@@ -316,6 +316,11 @@
         background: var(--mango);
         color: #14301f;
       }
+      #prod .chips [aria-pressed="true"] {
+        background: #14301f;
+        border-color: #14301f;
+        color: #fff;
+      }
       #prod select {
         background: #14301f;
         color: #fff;
@@ -372,6 +377,11 @@
       <div class="in">
         <div class="head">
           <h2>When should I buy</h2>
+          <div class="chips" id="kind" role="group" aria-label="Type">
+            <button data-k="" aria-pressed="true">All</button>
+            <button data-k="f" aria-pressed="false">Fruit</button>
+            <button data-k="v" aria-pressed="false">Vegetable</button>
+          </div>
           <select id="sel" aria-label="Product"></select>
         </div>
         <p id="res" aria-live="polite"></p>
@@ -623,18 +633,30 @@
             )
             .join("");
         }
-        $("sel").innerHTML = PRD.map((p, i) => [p[0], i])
-          .sort((a, b) => a[0].localeCompare(b[0], "en"))
-          .map(
-            ([t, i]) =>
-              `<option value="${i}"${t == "Carrot" ? " selected" : ""}>${t}</option>`,
-          )
-          .join("");
+        function fill(kind) {
+          const cur = $("sel").value || PRD.findIndex((p) => p[0] == "Carrot"),
+            o = PRD.map((p, i) => [p[0], i, p[1]])
+              .filter((x) => !kind || x[2] == kind)
+              .sort((a, b) => a[0].localeCompare(b[0], "en"));
+          $("sel").innerHTML = o
+            .map(([t, i]) => `<option value="${i}"${i == cur ? " selected" : ""}>${t}</option>`)
+            .join("");
+          product();
+        }
+        $("kind").onclick = (e) => {
+          const b = e.target.closest("button");
+          if (b) {
+            $("kind")
+              .querySelectorAll("button")
+              .forEach((x) => x.setAttribute("aria-pressed", x == b));
+            fill(b.dataset.k);
+          }
+        };
         $("sel").onchange = product;
         frame();
         paint();
         season();
-        product();
+        fill("");
       }
     </script>
   </body>
