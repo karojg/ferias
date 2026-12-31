@@ -39,9 +39,18 @@ Phase 0 starts with a prototype instead of interviews. Reason: I am user 0 and I
 - Fruit / vegetable filter done in the prototype (#5), pending review.
 - New finding: monthly fruit PDFs have weekly feria prices for orange, avocado and pineapple, with the unit stated.
 
+**Decisions (2026-12-30):**
+- **"Current":** always show the price with its month (e.g. "Tomato at ferias: ¢1388/kg · July 2026"). If the latest value is more than 6 months old, show "No current reference prices".
+- **v1 scope:** the 7 products with a monthly CSV.
+- **Unit:** shown as "¢/kg (inferred)" until CNP confirms it.
+- **Fruit PDFs** (weekly feria prices for orange, avocado, pineapple): later, not in v1.
+
+**Done:** `scripts/fetch_prices.py` downloads the 7 CSVs into `data/feria_prices_monthly.csv` (#1).
+
 **Next:**
-1. Decide what counts as "current" for monthly data (#3).
-2. Download script for the 7 CSVs (#1).
+1. Show "did it go up?" in the prototype with the rules above (#3).
+2. Show the prototype to 2 people (Phase 0).
+3. Review the terms of use of CNP and PIMA.
 
 ## Now: prototype, one feature at a time
 

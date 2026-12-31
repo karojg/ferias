@@ -17,4 +17,5 @@ Read `docs/plan.md` and `docs/data.md` before proposing work.
 
 ## Commands
 
+- `python3 scripts/fetch_prices.py` downloads CNP monthly prices into `data/feria_prices_monthly.csv`. Once a month; it stops and writes nothing if the site answers with something unexpected.
 - `python3 scripts/build.py` regenerates `prototype/index.html` from `data/` and `prototype/template.html`.
