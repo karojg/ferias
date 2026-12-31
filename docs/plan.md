@@ -33,11 +33,15 @@ Phase 0 starts with a prototype instead of interviews. Reason: I am user 0 and I
 - Latest feria value in both files: July 2026.
 - Cross-check: tomato April 2026, SUPERMERCADOS column = 1831, same as the "consumer" price in the market alerts PDF. Confirms the alerts use supermarket prices.
 
-**Next (tomorrow):**
-1. Get the real product names (slugs) from the CNP monthly page, for potato, onion and the rest. Copy links by hand; don't guess.
-2. Decide what counts as "current" for monthly data (#3).
-3. Confirm the unit (#4).
-4. Code warm-up: fruit / vegetable filter (#5).
+**Update (2026-12-30):**
+- Product list found: only 7 products have a monthly CSV (see `docs/data.md`). The v1 "did it go up?" covers 7 products, not 48.
+- Unit: ¢/kg supported by a cross-check with the market alerts PDF; for the FERIAS column it is an inference (#4).
+- Fruit / vegetable filter done in the prototype (#5), pending review.
+- New finding: monthly fruit PDFs have weekly feria prices for orange, avocado and pineapple, with the unit stated.
+
+**Next:**
+1. Decide what counts as "current" for monthly data (#3).
+2. Download script for the 7 CSVs (#1).
 
 ## Now: prototype, one feature at a time
 
