@@ -11,7 +11,46 @@
 | 4. Operation | 10 people use it and there is an improvement made because something failed |
 | 5. Case | An outsider understands it in 5 minutes |
 
-## Now: 5 interviews
+## Decision (2026-12-25): prototype first
+
+Phase 0 starts with a prototype instead of interviews. Reason: I am user 0 and I learn faster by building; a prototype also gets more concrete reactions than abstract questions.
+
+- **First user:** persona 1, the weekly regular (see `docs/proto-personas.md`). Questions: "did this go up?" and "what's in season?"
+- **Known bias:** I am building for myself first. The prototype has to be shown to 2 real people before Phase 0 is done.
+- Phase 0 is still done only when the discovery page with a go/no-go exists.
+
+## Decision (2026-12-25): v1 prices = CNP monthly feria prices
+
+- **Main source:** CNP national monthly prices, one CSV per product (`PNH_<product>_2000-2026.csv`), column `FERIAS`. Answers "did this go up?" with history since 2000.
+- **Rule:** official source only. If there is no current value, show "No current reference prices" instead of an old or made-up value. Define "current" for monthly data (pending).
+- **Automation:** files have direct URLs that download with a normal request. A script downloads them once a month with an identifying User-Agent. If the site answers with a bot challenge, the script stops and alerts; it does not try to get around it.
+- **Later:** CNP weekly report (supermarket prices) for a feria vs. supermarket comparison; bimonthly market alerts as context.
+
+## Status (2026-12-25)
+
+- Issues #1–#9 created in GitHub. Not yet in project 7: `gh` needs `gh auth refresh -s project`.
+- Monthly CSV URL pattern found and tested (see `docs/data.md`). Tomato and carrot download; potato and onion names unknown.
+- Latest feria value in both files: July 2026.
+- Cross-check: tomato April 2026, SUPERMERCADOS column = 1831, same as the "consumer" price in the market alerts PDF. Confirms the alerts use supermarket prices.
+
+**Next (tomorrow):**
+1. Get the real product names (slugs) from the CNP monthly page, for potato, onion and the rest. Copy links by hand; don't guess.
+2. Decide what counts as "current" for monthly data (#3).
+3. Confirm the unit (#4).
+4. Code warm-up: fruit / vegetable filter (#5).
+
+## Now: prototype, one feature at a time
+
+Finish each one before starting the next.
+
+1. **Filter by fruit / vegetable** in the season view. The `type` column already exists in `season_2026.csv`.
+2. **More products in the season view.** Extract more rows from the PIMA PDF. Each new row is checked against the PDF.
+3. **Shopping budget calculator.** The user picks products and quantities and gets an approximate total using CNP suggested prices.
+   - Show the date and unit of each price. Products without a CNP price say so; no made-up price.
+   - It is an estimate: suggested prices, Metropolitan Area.
+4. **Show the prototype to 2 people** (persona 1 profile) using the interview questions below.
+
+## Interviews (with the prototype)
 
 1. Tell me about the last time you went to the feria. How did you decide which one to go to?
 2. How did you decide what to buy?
@@ -24,7 +63,7 @@ Don't mention the app or AI until the end. Show the prototype last. Don't upload
 ## Open questions
 
 - What does it add compared to deferia.cr (UCR), which already shows days, places and products by canton?
-- Who is the first user: someone who goes every week or someone who hardly ever goes?
+- ~~Who is the first user?~~ Decided: the weekly regular (persona 1). To validate.
 - Is there a history of CNP weekly lists to calculate an average in colones?
 - Complete the list of markets.
 

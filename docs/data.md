@@ -16,6 +16,12 @@
 - They are suggested prices and apply to the Metropolitan Area.
 - Don't compare across different units (kg, unit, bunch, head).
 
+**CNP price sources reviewed (2026-12-25).** From [CNP national prices](https://www.cnp.go.cr/sim/Precios_Nacionales.aspx).
+- *Monthly, per product (CSV):* URL pattern `https://www.cnp.go.cr/sim/precios/precios_nacionales/precios_nacionales_mensuales/<product>/PNH_<product>_2000-2026.csv`. Works for `zanahoria` and `tomate`; `papa` and `cebolla` return 404 (different name, unknown). The `2026` in the name will likely change each year. Example: `PNH_zanahoria_2000-2026.csv`. Pipe-separated, Latin-1. Columns: year, month, PRODUCTOR, CENADA, BORBON, FERIAS, SUPERMERCADOS. Last value in the carrot file: July 2026. Unit not stated in the file (footnote "1/" not included): to confirm.
+- *Weekly monitoring (PPTX):* [example, week 49 2026](https://www.cnp.go.cr/sim/precios/precios_nacionales/precios_nacionales/monitoreos/2026/M_Precios_47-semana_49-2026.pptx). Power BI images, not data. Source stated on the slide: supermarket reports. 5 vegetables. The number after `M_Precios_` is not the week, so the URL is not predictable.
+- *Market alerts (PDF):* bimonthly report with text and charts. Consumer prices are from supermarkets.
+- The site has bot protection on its pages; direct file URLs download with a normal request.
+
 **Provinces.** Natural Earth, public domain.
 
 To do: review the terms of use of each source.
