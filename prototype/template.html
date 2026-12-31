@@ -78,34 +78,117 @@
         overflow: hidden;
         isolation: isolate;
       }
-      /* hand-cut shapes at the edges, like a market poster */
-      .band::before,
-      .band::after {
-        content: "";
+      /* big hand-cut shapes behind the content, like a market poster */
+      .deco {
         position: absolute;
         z-index: -1;
-        width: clamp(110px, 17vw, 250px);
-        aspect-ratio: 1.3;
         pointer-events: none;
       }
-      .band::before {
-        top: -6%;
-        right: -5%;
-        background: var(--blob1, transparent);
-        border-radius: 62% 38% 54% 46% / 48% 60% 40% 52%;
-        transform: rotate(-14deg);
+      .wave {
+        position: absolute;
+        left: 0;
+        bottom: -1px;
+        width: 100%;
+        height: var(--wave-h);
+        z-index: -1;
+        pointer-events: none;
       }
-      .band::after {
-        bottom: -8%;
-        left: -6%;
-        background: var(--blob2, transparent);
-        border-radius: 41% 59% 35% 65% / 63% 37% 63% 37%;
-        transform: rotate(9deg);
+      .band:has(> .wave) {
+        padding-bottom: calc(clamp(32px, 4.4vw, 64px) + var(--wave-h));
       }
-      @media (max-width: 640px) {
-        .band::before,
-        .band::after {
-          width: 90px;
+      :root {
+        --wave-h: clamp(56px, 8vw, 120px);
+      }
+      #map {
+        --next: var(--bg);
+        --accent: var(--herb);
+      }
+      #season {
+        --next: var(--cream);
+        --accent: var(--carrot);
+      }
+      #rise {
+        --next: var(--corn);
+        --accent: var(--tomato);
+      }
+      #prod {
+        --next: #3f6b37;
+        --accent: var(--herb);
+      }
+      body {
+        position: relative;
+      }
+      /* one dotted route from the top of the page to the bottom: down the margins, across at each wave */
+      [hidden] {
+        display: none !important;
+      }
+      #vine {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 2;
+        pointer-events: none;
+        overflow: visible;
+      }
+      #vine .reveal {
+        fill: none;
+        stroke: #fff;
+        stroke-width: 18;
+        stroke-linecap: round;
+      }
+      #vine .route {
+        fill: none;
+        stroke: var(--carrot);
+        stroke-width: 7;
+        stroke-linecap: round;
+        stroke-dasharray: 0.1 17;
+      }
+      #vine .route.under {
+        stroke: var(--kale);
+        stroke-width: 11;
+      }
+      #vine .pin {
+        transition:
+          opacity 0.3s,
+          transform 0.3s;
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+      }
+      #vine .stop {
+        font:
+          700 14px Figtree,
+          sans-serif;
+        fill: var(--kale);
+        text-anchor: start;
+        stroke: none;
+      }
+      #vine .traveler {
+        transition: opacity 0.3s;
+      }
+      #vine .pin.hidden {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      .deco.veg {
+        width: clamp(190px, 30vw, 440px);
+        aspect-ratio: 2;
+      }
+      .deco.right {
+        right: -6%;
+      }
+      .deco.left {
+        left: -7%;
+      }
+      .deco.up {
+        top: 2%;
+      }
+      .deco.down {
+        bottom: 2%;
+      }
+      @media (max-width: 760px) {
+        .deco.veg {
+          width: 150px;
+          opacity: 0.9;
         }
       }
       .in {
@@ -154,12 +237,32 @@
     </style>
   </head>
   <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <!-- carrot: orange body with darker ridges, green leaves -->
+        <symbol id="v-carrot" viewBox="0 0 400 200">
+          <path fill="#4e7a45" d="M112 92 L58 30 L72 70 L18 38 L52 84 L4 82 L50 102 L10 130 L58 118 L34 168 L110 112 Z" />
+          <path fill="#f7884a" d="M104 62 L190 56 L282 66 L350 82 L398 100 L350 118 L280 134 L190 146 L106 140 L92 102 Z" />
+          <path fill="#d8652e" d="M170 70 L176 96 M232 72 L240 104 M290 82 L296 108 M200 120 L206 140 M262 116 L268 132" stroke="#d8652e" stroke-width="6" stroke-linecap="round" />
+        </symbol>
+        <!-- chili pepper: magenta body, green stem and cap -->
+        <symbol id="v-pepper" viewBox="0 0 400 200">
+          <path fill="#4e7a45" d="M2 96 L40 90 L58 70 L84 64 L96 84 L92 118 L70 126 L50 106 L2 108 Z" />
+          <path fill="#cc3366" d="M88 70 L170 54 L262 46 L340 30 L398 14 L366 70 L310 120 L240 158 L160 176 L98 168 L84 128 Z" />
+          <path fill="none" stroke="#e0628c" stroke-width="7" stroke-linecap="round" d="M140 80 L250 66 M300 60 L340 50" />
+        </symbol>
+        <!-- wave at the bottom of a section: accent wave behind, next section's color in front -->
+        <symbol id="v-wave" viewBox="0 0 1200 120" preserveAspectRatio="none">
+          <path style="fill: var(--accent)" d="M0 40 C180 0 360 10 540 44 C720 78 900 86 1080 52 C1130 42 1170 30 1200 22 L1200 120 L0 120 Z" />
+          <path style="fill: var(--next)" d="M0 82 C160 50 330 46 520 70 C700 92 880 104 1040 80 C1110 70 1160 58 1200 50 L1200 120 L0 120 Z" />
+        </symbol>
+      </defs>
+    </svg>
+    <svg id="vine" aria-hidden="true"></svg>
     <style>
       #map {
         background: var(--kale);
         color: var(--cream);
-        --blob1: var(--carrot);
-        --blob2: var(--herb);
       }
       #map .chips [aria-pressed="true"] {
         background: var(--carrot);
@@ -343,6 +446,7 @@
       }
     </style>
     <section id="map" class="band">
+      <svg class="wave" aria-hidden="true"><use href="#v-wave" /></svg>
       <div class="in">
         <h1>Where is there a farmers' market?</h1>
         <p>Pick a day and a region, or tap a province on the map.</p>
@@ -381,8 +485,6 @@
     </section>
     <style>
       #season {
-        --blob1: var(--beet);
-        --blob2: var(--corn);
       }
       .sides {
         display: grid;
@@ -428,6 +530,7 @@
       }
     </style>
     <section id="season" class="band">
+      <svg class="wave" aria-hidden="true"><use href="#v-wave" /></svg>
       <div class="in">
         <h2 id="tmonth"></h2>
         <div class="chips" id="months" role="group" aria-label="Month"></div>
@@ -451,8 +554,6 @@
     <style>
       #prod {
         background: var(--corn);
-        --blob1: var(--herb);
-        --blob2: var(--carrot);
         color: var(--kale);
       }
       #prod .chips [aria-pressed="true"] {
@@ -527,8 +628,6 @@
       }
       #foot {
         background: #3f6b37;
-        --blob1: var(--kale);
-        --blob2: var(--corn);
         color: var(--cream);
         font-size: 15px;
       }
@@ -543,8 +642,6 @@
         --sub: #55654c;
         --line: #e3caa4;
         --tomato: #b5120f;
-        --blob1: var(--tomato);
-        --blob2: var(--endive);
       }
       #rise table {
         width: 100%;
@@ -573,6 +670,7 @@
       }
     </style>
     <section id="rise" class="band">
+      <svg class="wave" aria-hidden="true"><use href="#v-wave" /></svg>
       <div class="in">
         <h2>Did it go up?</h2>
         <p>
@@ -596,6 +694,7 @@
       </div>
     </section>
     <section id="prod" class="band">
+      <svg class="wave" aria-hidden="true"><use href="#v-wave" /></svg>
       <div class="in">
         <div class="head">
           <h2>When should I buy</h2>
@@ -977,6 +1076,115 @@
         paint();
         season();
         fill("");
+        vine();
+      }
+      // ---- vine: decorative, recomputed when the layout changes ----
+      function vine() {
+        const svg = document.getElementById("vine"),
+          still = matchMedia("(prefers-reduced-motion: reduce)").matches,
+          NS = "http://www.w3.org/2000/svg";
+        let stem, pins = [], total = 0, traveler, samples = [];
+        const lengthAt = (y) => {
+          let lo = 0, hi = samples.length - 1;
+          if (y >= samples[hi][1]) return total;
+          while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            samples[mid][1] < y ? (lo = mid + 1) : (hi = mid);
+          }
+          return samples[lo][0];
+        };
+        function draw() {
+          const W = document.documentElement.clientWidth,
+            H = document.documentElement.scrollHeight,
+            g = Math.max(10, Math.min(70, (W - 1240) / 2 - 24)),
+            wave = parseFloat(getComputedStyle(document.querySelector(".wave")).height) || 80,
+            bands = [...document.querySelectorAll(".band")];
+          svg.style.width = W + "px";
+          svg.style.height = H + "px";
+          svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+          let side = 1, x = W - g, y = 0, d = `M${x} ${y}`;
+          const cross = [],
+            STOPS = { season: "In season", rise: "Prices", prod: "Best month", foot: "Sources" };
+          const down = (to) => {
+            // gentle wiggle on the way down
+            const steps = Math.max(1, Math.round((to - y) / 160)),
+              step = (to - y) / steps;
+            for (let i = 1; i <= steps; i++) {
+              const w = (i % 2 ? 14 : -14) * side;
+              d += ` Q${x + w} ${y + step * (i - 0.5)} ${x} ${y + step * i}`;
+            }
+            y = to;
+          };
+          bands.slice(0, -1).forEach((b, bi) => {
+            const r = b.getBoundingClientRect(),
+              bottom = r.bottom + scrollY,
+              y0 = bottom - wave * 0.75,
+              y1 = bottom - wave * 0.15;
+            down(y0);
+            const nx = side > 0 ? g : W - g;
+            d += ` C${x} ${y0 + wave * 0.45} ${nx} ${y1 - wave * 0.45} ${nx} ${y1}`;
+            cross.push([(x + nx) / 2, (y0 + y1) / 2, STOPS[bands[bi + 1].id] || ""]);
+            x = nx;
+            y = y1;
+            side = -side;
+          });
+          down(H - 4);
+          // dotted route revealed by a solid mask path as the page scrolls
+          svg.innerHTML =
+            `<defs><mask id="reveal" maskUnits="userSpaceOnUse"><path class="reveal" d="${d}"/></mask></defs>` +
+            `<g mask="url(#reveal)"><path class="route under" d="${d}"/><path class="route" d="${d}"/></g>` +
+            cross
+              .map(
+                ([cx, cy, label], i) =>
+                  `<g class="pin" data-y="${cy}"><path transform="translate(${cx} ${cy})" d="M0 0 C-4 -10 -14 -16 -14 -27 A14 14 0 1 1 14 -27 C14 -16 4 -10 0 0 Z" fill="#f7884a" stroke="#283c21" stroke-width="3"/><circle cx="${cx}" cy="${cy - 27}" r="5.5" fill="#f7e3c4"/>` +
+                  (label
+                    ? `<rect x="${cx + 20}" y="${cy - 52}" width="${label.length * 8.4 + 52}" height="28" rx="14" fill="#f7e3c4" stroke="#283c21" stroke-width="2"/><text class="stop" x="${cx + 34}" y="${cy - 33}">Stop ${i + 1} · ${label}</text>`
+                    : "") +
+                  `</g>`,
+              )
+              .join("");
+          // basket that travels at the tip of the route
+          svg.insertAdjacentHTML(
+            "beforeend",
+            `<g class="traveler"><g transform="translate(-20 -34)"><path d="M10 14 C10 2 30 2 30 14" fill="none" stroke="#283c21" stroke-width="3.5" stroke-linecap="round"/><path d="M2 14 L38 14 L33 34 L7 34 Z" fill="#f5cf6a" stroke="#283c21" stroke-width="3" stroke-linejoin="round"/><path d="M12 19 L13 30 M20 19 L20 30 M28 19 L27 30" stroke="#283c21" stroke-width="2.5" stroke-linecap="round"/><path d="M24 14 L33 2 L36 6 Z" fill="#f7884a" stroke="#283c21" stroke-width="2"/><path d="M33 2 L38 -3 M34 3 L40 1" stroke="#4e7a45" stroke-width="3" stroke-linecap="round"/></g></g>`,
+          );
+          stem = svg.querySelector(".reveal");
+          total = stem.getTotalLength();
+          pins = [...svg.querySelectorAll(".pin")];
+          // fit each label's background to its measured text
+          pins.forEach((g) => {
+            const t = g.querySelector("text");
+            if (t) g.querySelector("rect").setAttribute("width", t.getBBox().width + 28);
+          });
+          traveler = svg.querySelector(".traveler");
+          // length along the route at each sampled y, to draw up to where the reader is
+          samples = [];
+          for (let s = 0; s <= total; s += 6) samples.push([s, stem.getPointAtLength(s).y]);
+          grow();
+        }
+        function grow() {
+          if (!stem) return;
+          const yMax = still ? Infinity : scrollY + innerHeight * 0.62,
+            len = still ? total : lengthAt(yMax);
+          stem.style.strokeDasharray = total;
+          stem.style.strokeDashoffset = total - len;
+          pins.forEach((p) => p.classList.toggle("hidden", +p.dataset.y > yMax + 30));
+          const done = still || len >= total - 1;
+          traveler.style.opacity = done ? 0 : 1;
+          if (!done) {
+            const pt = stem.getPointAtLength(len);
+            traveler.setAttribute("transform", `translate(${pt.x} ${pt.y})`);
+          }
+        }
+        let t;
+        const later = () => {
+          clearTimeout(t);
+          t = setTimeout(draw, 120);
+        };
+        addEventListener("resize", later);
+        addEventListener("scroll", grow, { passive: true });
+        new ResizeObserver(later).observe(document.querySelector("main") || document.body);
+        (document.fonts ? document.fonts.ready : Promise.resolve()).then(draw);
       }
     </script>
   </body>
