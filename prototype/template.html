@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Farmers' markets</title>
+    <title>Ferias del agricultor</title>
     <meta
       name="claude:search"
-      content="Prototype map of Costa Rica's farmers' markets (ferias del agricultor). Hovering over a province shows its markets, with a day filter; below, pick a month or a product to see what is in season and its suggested price. Farmers' market poster look: kale green, cream, carrot, sweet corn and tomato, with hand-cut shapes. Also: ferias, seasonal produce calendar."
+      content="Prototipo: mapa de las ferias del agricultor de Costa Rica con filtros por día y región, búsqueda y ferias cerca de usted; qué está de temporada cada mes; si subieron los precios de feria (CNP) y una calculadora de compra. Estilo afiche de feria."
     />
     <link
       rel="stylesheet"
@@ -308,6 +308,36 @@
       .mapbox {
         position: relative;
       }
+      #q {
+        flex: 1 1 220px;
+        max-width: 360px;
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 2px solid var(--cream);
+        background: #f7e3c414;
+        color: var(--cream);
+        font: 600 16px Figtree, system-ui, sans-serif;
+      }
+      #q::placeholder {
+        color: #f7e3c4b3;
+      }
+      #near {
+        border: 2px solid var(--cream);
+        border-radius: 999px;
+        background: var(--cream);
+        color: var(--kale);
+        padding: 0 14px;
+      }
+      .nearmsg {
+        font-size: 14px;
+        opacity: 0.9;
+      }
+      #list .km {
+        display: inline;
+        font-weight: 700;
+        color: var(--corn);
+      }
       .back {
         position: absolute;
         top: 8px;
@@ -441,23 +471,29 @@
           grid-template-columns: minmax(0, 1fr);
         }
         #list {
-          max-height: none;
+          max-height: 60vh;
         }
       }
     </style>
     <section id="map" class="band">
       <svg class="wave" aria-hidden="true"><use href="#v-wave" /></svg>
       <div class="in">
-        <h1>Where is there a farmers' market?</h1>
-        <p>Pick a day and a region, or tap a province on the map.</p>
+        <h1>¿Dónde hay feria?</h1>
+        <p>Elija un día y una región, busque por nombre o cantón, o toque una provincia en el mapa.</p>
         <div class="filters">
           <div class="filter">
-            <span class="flabel" id="lday">Day</span>
+            <span class="flabel" id="lday">Día</span>
             <div class="chips" id="days" role="group" aria-labelledby="lday"></div>
           </div>
           <div class="filter">
-            <span class="flabel" id="lreg">Region</span>
+            <span class="flabel" id="lreg">Región</span>
             <div class="chips" id="provs" role="group" aria-labelledby="lreg"></div>
+          </div>
+          <div class="filter">
+            <label class="flabel" for="q">Buscar</label>
+            <input id="q" type="search" placeholder="Nombre, cantón o barrio" autocomplete="off" />
+            <button id="near" type="button">📍 Cerca de mí</button>
+            <span id="nearmsg" class="nearmsg" aria-live="polite"></span>
           </div>
         </div>
         <div class="two">
@@ -465,9 +501,9 @@
             <svg
               id="svg"
               role="img"
-              aria-label="Map of Costa Rica with markets by province"
+              aria-label="Mapa de Costa Rica con las ferias por provincia"
             ></svg>
-            <button id="back" class="back" hidden>← Whole country</button>
+            <button id="back" class="back" hidden>← Todo el país</button>
             <div id="tip" class="tip" hidden></div>
           </div>
           <div>
@@ -477,9 +513,7 @@
           </div>
         </div>
         <p>
-          There are 53 markets on the map and more are missing. Each dot marks
-          the town, not the entrance. Some data is from 2023 and hours change on
-          holidays: check before you go.
+          Hay 53 ferias en el mapa y faltan otras. Cada punto marca el pueblo, no la entrada. Algunos datos son de 2023 y los horarios cambian en feriados: confirme antes de ir.
         </p>
       </div>
     </section>
@@ -533,19 +567,17 @@
       <svg class="wave" aria-hidden="true"><use href="#v-wave" /></svg>
       <div class="in">
         <h2 id="tmonth"></h2>
-        <div class="chips" id="months" role="group" aria-label="Month"></div>
+        <div class="chips" id="months" role="group" aria-label="Mes"></div>
         <p>
-          How much pricier or cheaper each product usually is in this month
-          than over the rest of the year, from Cenada wholesale prices
-          2018–2025 (PIMA). It is a seasonal pattern, not today's price.
+          Cuánto más caro o más barato suele estar cada producto en este mes que en el resto del año, según precios mayoristas de Cenada 2018–2025 (PIMA). Es un patrón de temporada, no el precio de hoy.
         </p>
         <div class="sides">
           <div class="yes">
-            <h3>Good time</h3>
+            <h3>Buen momento</h3>
             <div id="yes"></div>
           </div>
           <div class="no">
-            <h3>Better to wait</h3>
+            <h3>Mejor esperar</h3>
             <div id="no"></div>
           </div>
         </div>
@@ -643,6 +675,148 @@
         --line: #e3caa4;
         --tomato: #b5120f;
       }
+      .share {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 999px;
+        background: var(--kale);
+        color: var(--cream);
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .calc-t {
+        margin-top: 12px;
+      }
+      .calc {
+        max-width: 560px;
+        margin-top: 10px;
+        padding: 18px;
+        border-radius: 28px;
+        background: var(--kale);
+        box-shadow:
+          inset 0 -6px 0 #0004,
+          0 10px 24px #0003;
+      }
+      .screen {
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: #b5bc76;
+        color: #1d2b17;
+        box-shadow: inset 0 3px 8px #0005;
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      }
+      #ctape {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        font-size: 13px;
+        max-height: 92px;
+        overflow-y: auto;
+        opacity: 0.8;
+      }
+      #ctape li {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .scr-sel {
+        margin-top: 6px;
+        font-size: 15px;
+        min-height: 1.4em;
+      }
+      .scr-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-top: 2px dashed #1d2b1766;
+        margin-top: 6px;
+        padding-top: 4px;
+      }
+      .scr-total b {
+        font-size: 34px;
+        letter-spacing: 1px;
+      }
+      .keys {
+        display: grid;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .keys.prod {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .keys.ops {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      .keys button,
+      .keys .eq {
+        position: relative;
+        min-height: 56px;
+        border: 0;
+        border-radius: 14px;
+        background: var(--cream);
+        color: var(--kale);
+        box-shadow: 0 4px 0 #0005;
+        font: 700 15px Figtree, system-ui, sans-serif;
+        line-height: 1.15;
+        padding: 6px 4px;
+        cursor: pointer;
+        transition: transform 0.05s, box-shadow 0.05s;
+      }
+      .keys button:active,
+      .keys .eq:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 #0005;
+      }
+      .keys.prod button small {
+        display: block;
+        font-weight: 500;
+        font-size: 12px;
+        opacity: 0.75;
+      }
+      .keys.prod button.has {
+        background: var(--corn);
+      }
+      .keys.prod button.sel {
+        outline: 3px solid var(--carrot);
+        outline-offset: 2px;
+      }
+      .keys.prod button i {
+        position: absolute;
+        top: -8px;
+        right: -6px;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: var(--carrot);
+        color: var(--kale);
+        font: 800 12px Figtree, sans-serif;
+        font-style: normal;
+      }
+      .keys.ops button {
+        font-size: 20px;
+      }
+      .keys.ops .warn {
+        background: var(--carrot);
+      }
+      .keys .eq {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--corn);
+        font-size: 18px;
+        text-decoration: none;
+      }
+      .keys .eq[aria-disabled="true"] {
+        opacity: 0.45;
+        pointer-events: none;
+      }
+      @media (max-width: 520px) {
+        .keys.prod {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
       #rise table {
         width: 100%;
         border-collapse: collapse;
@@ -672,24 +846,42 @@
     <section id="rise" class="band">
       <svg class="wave" aria-hidden="true"><use href="#v-wave" /></svg>
       <div class="in">
-        <h2>Did it go up?</h2>
+        <h2>¿Subió?</h2>
         <p>
-          Average price at ferias, per kg, from the CNP's monthly national prices.
-          The CNP file does not state the unit; ¢/kg is inferred (see the data notes).
+          Precio promedio en ferias, según los precios nacionales mensuales del CNP. El archivo del CNP no indica la unidad (₡/kg es una inferencia) ni a qué región corresponde el promedio.
         </p>
         <div style="overflow-x: auto">
           <table>
             <thead>
               <tr>
-                <th>Product</th>
-                <th>Feria price</th>
-                <th>Month</th>
-                <th>vs. month before</th>
-                <th>vs. a year before</th>
+                <th>Producto</th>
+                <th>Precio en feria</th>
+                <th>Mes</th>
+                <th>vs. mes anterior</th>
+                <th>vs. hace un año</th>
               </tr>
             </thead>
             <tbody id="rows"></tbody>
           </table>
+        </div>
+        <p><a id="sharep" class="share" target="_blank" rel="noopener">Compartir precios por WhatsApp</a></p>
+        <h3 class="calc-t">Calcule su compra</h3>
+        <p>Toque un producto y use las teclas para cambiar los kilos. Solo aparecen productos con un precio de feria actual.</p>
+        <div class="calc" role="group" aria-label="Calculadora de compra">
+          <div class="screen" aria-live="polite">
+            <ol id="ctape"></ol>
+            <div class="scr-sel" id="csel">Elija un producto</div>
+            <div class="scr-total"><small>TOTAL ≈</small><b id="ctotal">₡0</b></div>
+          </div>
+          <div id="cgrid" class="keys prod"></div>
+          <div class="keys ops">
+            <button type="button" data-op="-0.5" aria-label="Quitar medio kilo">−½</button>
+            <button type="button" data-op="0.5" aria-label="Agregar medio kilo">+½</button>
+            <button type="button" data-op="1" aria-label="Agregar un kilo">+1</button>
+            <button type="button" data-op="c" class="warn" aria-label="Borrar el producto elegido">C</button>
+            <button type="button" data-op="ac" class="warn" aria-label="Vaciar la canasta">AC</button>
+            <a id="sharec" class="eq" target="_blank" rel="noopener" aria-disabled="true">= WhatsApp</a>
+          </div>
         </div>
       </div>
     </section>
@@ -697,13 +889,13 @@
       <svg class="wave" aria-hidden="true"><use href="#v-wave" /></svg>
       <div class="in">
         <div class="head">
-          <h2>When should I buy</h2>
-          <div class="chips" id="kind" role="group" aria-label="Type">
-            <button data-k="" aria-pressed="true">All</button>
-            <button data-k="f" aria-pressed="false">Fruit</button>
-            <button data-k="v" aria-pressed="false">Vegetable</button>
+          <h2>¿Cuándo conviene comprar?</h2>
+          <div class="chips" id="kind" role="group" aria-label="Tipo">
+            <button data-k="" aria-pressed="true">Todos</button>
+            <button data-k="f" aria-pressed="false">Frutas</button>
+            <button data-k="v" aria-pressed="false">Verduras</button>
           </div>
-          <select id="sel" aria-label="Product"></select>
+          <select id="sel" aria-label="Producto"></select>
         </div>
         <p id="res" aria-live="polite"></p>
         <div id="bars"></div>
@@ -711,32 +903,27 @@
     </section>
     <footer id="foot" class="band">
       <div class="in">
-        <h2>Where the data comes from</h2>
+        <h2>De dónde salen los datos</h2>
         <p>
-          Markets: La Teja, with information from the Junta Nacional de Ferias;
-          the Junta's list; and local guides. Each market shows its source.
+          Ferias: La Teja, con información de la Junta Nacional de Ferias; la lista de la Junta; y guías locales. Cada feria muestra su fuente.
         </p>
         <p>
-          Season:
+          Temporada:
           <a
             href="https://www.pima.go.cr/wp-content/uploads/2026/05/Frutas-y-Hortalizas-Calendario-Estacionalidad-segun-Precios-para-el-ano-2026.pdf"
-            >PIMA 2026 calendar</a
-          >, with Cenada wholesale prices from 2018 to 2025. It is a trend, not
-          a forecast.
+            >Calendario PIMA 2026</a
+          >, con precios mayoristas de Cenada de 2018 a 2025. Es una tendencia, no un pronóstico.
         </p>
         <p>
-          Did it go up:
+          ¿Subió?:
           <a href="https://www.cnp.go.cr/sim/Precios_Nac_Mensuales.aspx"
-            >CNP monthly national prices</a
-          >, feria column, one file per product. Published with a delay of a few
-          months; a price older than 6 months is not shown.
+            >Precios nacionales mensuales del CNP</a
+          >, columna de ferias, un archivo por producto. Se publican con unos meses de atraso; un precio de más de 6 meses no se muestra.
         </p>
         <p>
-          Prices: CNP suggested price lists for August 15–17, 2025 and September
-          4–6, 2026. They are from a single date, not an average or this week's
-          price.
+          Precios sugeridos: listas del CNP del 15 al 17 de agosto de 2025 y del 4 al 6 de setiembre de 2026. Son de una sola fecha, no un promedio ni el precio de esta semana.
         </p>
-        <p>Provinces: Natural Earth.</p>
+        <p>Provincias: Natural Earth. Los nombres de productos de PIMA los tradujimos de vuelta al español; falta revisarlos contra el PDF.</p>
       </div>
     </footer>
     <script>
@@ -744,27 +931,10 @@
         /*DATA*/
         const $ = (i) => document.getElementById(i),
           D = [
-            "Sunday",
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday",
+            "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado",
           ],
           M = [
-            "January",
-            "February",
-            "March",
-            "April",
-            "May",
-            "June",
-            "July",
-            "August",
-            "September",
-            "October",
-            "November",
-            "December",
+            "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "setiembre", "octubre", "noviembre", "diciembre",
           ];
         let day = -1,
           pinned = null,
@@ -773,14 +943,31 @@
           month = new Date().getMonth();
         const ALL = [-15, -10, 880, 850];
         const active = (m) => day < 0 || m[4].includes(day);
-        const CV = "Central Valley",
+        const CV = "Valle Central",
           VALLEY = [395, 285, 205, 150];
         const inside = (m, p) =>
           !p ||
           m[1] == p ||
           (p == CV && m[2] > 395 && m[2] < 600 && m[3] > 285 && m[3] < 435);
-        const n = (p) => MKT.filter((m) => inside(m, p) && active(m)).length;
-        const markets = (x) => x + (x == 1 ? " market" : " markets");
+        // search by name, canton or neighbourhood (accents ignored), and distance from the reader
+        const norm = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        let query = "",
+          here = null;
+        const matches = (m) => !query || norm(`${m[0]} ${m[6]} ${m[1]}`).includes(query);
+        const km = (m) => {
+          const r = Math.PI / 180,
+            a =
+              Math.sin(((m[8] - here[0]) * r) / 2) ** 2 +
+              Math.cos(here[0] * r) * Math.cos(m[8] * r) * Math.sin(((m[9] - here[1]) * r) / 2) ** 2;
+          return 2 * 6371 * Math.asin(Math.sqrt(a));
+        };
+        const money = (x) => "₡" + Math.round(x).toLocaleString("es-CR");
+        const days = (l) => {
+          const s = l.map((d) => D[d].toLowerCase()).join(" y ");
+          return s[0].toUpperCase() + s.slice(1);
+        };
+        const n = (p) => MKT.filter((m) => inside(m, p) && active(m) && matches(m)).length;
+        const markets = (x) => x + (x == 1 ? " feria" : " ferias");
         // a reference price older than this many months is not shown
         const MAX_AGE = 6,
           TODAY = new Date(),
@@ -788,7 +975,7 @@
             (TODAY.getFullYear() - +iso.slice(0, 4)) * 12 + TODAY.getMonth() + 1 - +iso.slice(5, 7);
         const price = (p) =>
           p[2] && age(p[2][3]) <= MAX_AGE
-            ? `₡${String(p[2][0]).replace(/\B(?=(\d{3})+$)/g, ",")} per ${p[2][1]} (CNP, ${p[2][2]})`
+            ? `${money(p[2][0])} por ${p[2][1]} (CNP, ${p[2][2]})`
             : "";
         // the map is drawn once; after that only classes and framing change
         $("svg").innerHTML =
@@ -834,18 +1021,18 @@
           dots.forEach((c, i) => {
             c.classList.toggle(
               "off",
-              !active(MKT[i]) || !inside(MKT[i], pinned),
+              !active(MKT[i]) || !inside(MKT[i], pinned) || !matches(MKT[i]),
             );
             c.classList.toggle("sel", i == dot);
           });
           $("days").innerHTML = [-1, 2, 4, 5, 6, 0]
             .map(
               (d) =>
-                `<button id="d${d}" data-d="${d}" aria-pressed="${d == day}">${d < 0 ? "Any day" : D[d]}</button>`,
+                `<button id="d${d}" data-d="${d}" aria-pressed="${d == day}">${d < 0 ? "Cualquier día" : D[d]}</button>`,
             )
             .join("");
           $("provs").innerHTML = [
-            ["", "Whole country"],
+            ["", "Todo el país"],
             [CV, CV],
             ...LAB.map((l) => [l[0], l[0]]),
           ]
@@ -854,21 +1041,23 @@
                 `<button id="p${i}" data-p="${k}" aria-pressed="${k == (pinned || "")}">${t}<span class="cnt" aria-label="${markets(n(k))}">${n(k)}</span></button>`,
             )
             .join("");
-          $("ttl").textContent = p || "Whole country";
+          $("ttl").textContent = p || "Todo el país";
           $("sub").textContent =
             markets(n(p)) +
-            (day < 0 ? "" : " on " + D[day]) +
+            (day < 0 ? "" : " el " + D[day].toLowerCase()) +
+            (query ? ` que ${n(p) == 1 ? "coincide" : "coinciden"} con “${$("q").value.trim()}”` : "") +
+            (here ? ", de la más cercana a la más lejana" : "") +
             (pinned
               ? ""
               : p
-                ? ". Click to zoom in."
-                : ". Tap a province to zoom in, or a market in the list.");
+                ? ". Haga clic para acercarse."
+                : ". Toque una provincia para acercarse, o una feria de la lista.");
           $("list").innerHTML = MKT.map((m, i) => [m, i])
-            .filter(([m]) => inside(m, p) && active(m))
-            .sort((a, b) => a[0][0].localeCompare(b[0][0], "es"))
+            .filter(([m]) => inside(m, p) && active(m) && matches(m))
+            .sort((a, b) => (here ? km(a[0]) - km(b[0]) : a[0][0].localeCompare(b[0][0], "es")))
             .map(
               ([m, i]) =>
-                `<li id="m${i}" data-i="${i}" tabindex="0" class="${i == dot ? "sel" : ""}"><b>${m[0]}</b><span>${m[4].map((d) => D[d]).join(" and ")}. ${(m[5] || "Hours to be confirmed").replace(/\.$/, "")}. ${m[6]}</span><small>${p ? "" : m[1] + ". "}Source: ${m[7]}</small></li>`,
+                `<li id="m${i}" data-i="${i}" tabindex="0" class="${i == dot ? "sel" : ""}"><b>${m[0]}</b>${here ? ` <span class="km">· a ${Math.round(km(m))} km</span>` : ""}<span>${days(m[4])}. ${(m[5] || "Horario por confirmar").replace(/\.$/, "")}.${m[6] ? " " + m[6] : ""}</span><small>${p ? "" : m[1] + ". "}Fuente: ${m[7]}</small></li>`,
             )
             .join("");
         }
@@ -900,8 +1089,8 @@
           if (e.pointerType == "touch" || !t.p) return (tip.hidden = true);
           const r = e.currentTarget.parentNode.getBoundingClientRect();
           tip.innerHTML = t.i
-            ? `${MKT[t.i][0]}<small>${MKT[t.i][4].map((d) => D[d]).join(", ")}</small>`
-            : `${t.p}<small>${markets(n(t.p))}${t.p == pinned ? "" : " · click to zoom in"}</small>`;
+            ? `${MKT[t.i][0]}<small>${days(MKT[t.i][4])}</small>`
+            : `${t.p}<small>${markets(n(t.p))}${t.p == pinned ? "" : " · clic para acercarse"}</small>`;
           tip.style.left = e.clientX - r.left + "px";
           tip.style.top = e.clientY - r.top + "px";
           tip.hidden = false;
@@ -964,17 +1153,17 @@
           }
         };
         function season() {
-          $("tmonth").textContent = "What to buy in " + M[month];
+          $("tmonth").textContent = "Qué comprar en " + M[month];
           $("months").innerHTML = M.map(
             (m, i) =>
-              `<button id="mo${i}" data-m="${i}" aria-pressed="${i == month}">${m.slice(0, 3)}</button>`,
+              `<button id="mo${i}" data-m="${i}" aria-pressed="${i == month}">${m[0].toUpperCase() + m.slice(1, 3)}</button>`,
           ).join("");
           const o = PRD.map((p) => [
             p,
             Math.round((p[3][month] - 1) * 100),
           ]).sort((a, b) => a[1] - b[1]);
           const row = ([p, x]) =>
-            `<div class="r"><b>${p[0]}</b><em>usually ${Math.abs(x)}% ${x < 0 ? "cheaper" : "pricier"}</em>${price(p) ? `<small>Reference price: ${price(p)}</small>` : ""}</div>`;
+            `<div class="r"><b>${p[0]}</b><em>suele estar ${Math.abs(x)}% más ${x < 0 ? "barato" : "caro"}</em>${price(p) ? `<small>Precio de referencia: ${price(p)}</small>` : ""}</div>`;
           $("yes").innerHTML = o
             .filter((x) => x[1] < 0)
             .slice(0, 8)
@@ -999,8 +1188,8 @@
         const usual = (x) => {
           const d = Math.round((x - 1) * 100);
           return d == 0
-            ? "about its typical price"
-            : `usually ${Math.abs(d)}% ${d < 0 ? "cheaper" : "pricier"} than typical`;
+            ? "cerca de su precio normal"
+            : `suele estar ${Math.abs(d)}% más ${d < 0 ? "barato" : "caro"} que lo normal`;
         };
         let bars = null;
         const showBar = (d) => {
@@ -1008,7 +1197,7 @@
           if (!d || !tip) return tip && (tip.hidden = true);
           const i = +d.dataset.i,
             x = bars.v[i];
-          tip.innerHTML = `${M[i]}<small>${usual(x)}</small>${i == bars.k ? "<em>Best month</em>" : i == bars.c ? "<em>Priciest month</em>" : ""}`;
+          tip.innerHTML = `${M[i]}<small>${usual(x)}</small>${i == bars.k ? "<em>Mejor mes</em>" : i == bars.c ? "<em>Mes más caro</em>" : ""}`;
           tip.hidden = false;
           // centered on the bar, but never past the chart's edges
           const box = $("bars").clientWidth,
@@ -1029,21 +1218,21 @@
             k = v.indexOf(lo),
             c = v.indexOf(hi);
           $("res").innerHTML =
-            `Its best month is <b>${M[k]}</b> (${Math.round((1 - lo) * 100)}% below typical) and the priciest is ${M[c]} (${Math.round((hi - 1) * 100)}% above). ${price(p) ? "Suggested price: " + price(p) + "." : "No current reference price."}`;
+            `Su mejor mes es <b>${M[k]}</b> (${Math.round((1 - lo) * 100)}% por debajo de lo normal) y el más caro es ${M[c]} (${Math.round((hi - 1) * 100)}% por encima). ${price(p) ? "Precio sugerido: " + price(p) + "." : "Sin precio de referencia actual."}`;
           $("bars").innerHTML =
             v
               .map(
                 (x, i) =>
-                  `<div class="${i == k ? "min" : ""}" data-i="${i}" tabindex="0" aria-label="${M[i]}: ${usual(x)}"><i style="height:${(x / hi) * 100}%"></i>${M[i].slice(0, 3)}</div>`,
+                  `<div class="${i == k ? "min" : ""}" data-i="${i}" tabindex="0" aria-label="${M[i]}: ${usual(x)}"><i style="height:${(x / hi) * 100}%"></i>${M[i][0].toUpperCase() + M[i].slice(1, 3)}</div>`,
               )
               .join("") + `<div id="btip" class="tip" hidden></div>`;
           bars = { v, k, c };
         }
         function fill(kind) {
-          const cur = $("sel").value || PRD.findIndex((p) => p[0] == "Carrot"),
+          const cur = $("sel").value || PRD.findIndex((p) => p[0] == "Zanahoria"),
             o = PRD.map((p, i) => [p[0], i, p[1]])
               .filter((x) => !kind || x[2] == kind)
-              .sort((a, b) => a[0].localeCompare(b[0], "en"));
+              .sort((a, b) => a[0].localeCompare(b[0], "es"));
           $("sel").innerHTML = o
             .map(([t, i]) => `<option value="${i}"${i == cur ? " selected" : ""}>${t}</option>`)
             .join("");
@@ -1060,18 +1249,111 @@
         };
         $("sel").onchange = product;
         const pct = (a, b) => {
-          if (!b) return "<small>No data</small>";
+          if (!b) return "<small>Sin dato</small>";
           const x = Math.round((a / b - 1) * 100);
           return x == 0
-            ? "Same"
+            ? "Igual"
             : `<span class="${x > 0 ? "up" : "down"}">${x > 0 ? "▲ +" : "▼ "}${x}%</span>`;
         };
-        const money = (x) => "₡" + String(x).replace(/\B(?=(\d{3})+$)/g, ",");
+        const monthName = (m) => `${M[+m.slice(5) - 1]} ${m.slice(0, 4)}`;
         $("rows").innerHTML = RISE.map(([n, m, x, prev, ago, jump]) =>
           age(m) > MAX_AGE
-            ? `<tr><td>${n}</td><td colspan="4"><small>No current reference prices</small></td></tr>`
-            : `<tr><td>${n}</td><td class="n">${money(x)}/kg</td><td>${M[+m.slice(5) - 1]} ${m.slice(0, 4)}</td><td class="n">${pct(x, prev)}${jump ? " <small>(unusual change)</small>" : ""}</td><td class="n">${pct(x, ago)}</td></tr>`,
+            ? `<tr><td>${n}</td><td colspan="4"><small>No hay precios de referencia actuales</small></td></tr>`
+            : `<tr><td>${n}</td><td class="n">${money(x)}/kg</td><td>${monthName(m)}</td><td class="n">${pct(x, prev)}${jump ? " <small>(cambio inusual)</small>" : ""}</td><td class="n">${pct(x, ago)}</td></tr>`,
         ).join("");
+        // WhatsApp: the text goes in the link; nothing is sent until the reader chooses to
+        const wa = (text) =>
+          "https://wa.me/?text=" +
+          encodeURIComponent(text + (location.protocol.startsWith("http") ? "\n" + location.href : ""));
+        const CUR = RISE.filter((r) => age(r[1]) <= MAX_AGE);
+        const change = (a, b) => (b ? ` (${a >= b ? "+" : ""}${Math.round((a / b - 1) * 100)}% vs. mes anterior)` : "");
+        $("sharep").hidden = !CUR.length;
+        if (CUR.length)
+          $("sharep").href = wa(
+            `Precios en ferias según el CNP (${monthName(CUR[0][1])}):\n` +
+              CUR.map(([n, m, x, prev]) => `${n}: ${money(x)}/kg${change(x, prev)}`).join("\n"),
+          );
+        // calculator: choose a product key, then −½ / +½ / +1 / C / AC
+        const qty = CUR.map(() => 0),
+          kg = (x) => x.toLocaleString("es-CR") + " kg";
+        let chosen = -1;
+        function basket() {
+          let total = 0;
+          const lines = [], tape = [];
+          CUR.forEach(([n, , x], i) => {
+            const k = qty[i], sub = Math.round(k * x), key = $("c" + i);
+            key.classList.toggle("has", k > 0);
+            key.classList.toggle("sel", i == chosen);
+            key.setAttribute("aria-pressed", i == chosen);
+            key.querySelector("i")?.remove();
+            if (k) {
+              key.insertAdjacentHTML("beforeend", `<i>${kg(k)}</i>`);
+              total += sub;
+              lines.push(`${n}: ${kg(k)} × ${money(x)} = ${money(sub)}`);
+              tape.push(`<li><span>${n} ${kg(k)}</span><span>${money(sub)}</span></li>`);
+            }
+          });
+          $("ctape").innerHTML = tape.join("");
+          $("csel").textContent =
+            chosen < 0
+              ? lines.length ? "" : "Elija un producto"
+              : `▸ ${CUR[chosen][0]}: ${kg(qty[chosen])} × ${money(CUR[chosen][2])}`;
+          $("ctotal").textContent = money(total);
+          const share = $("sharec");
+          share.setAttribute("aria-disabled", !lines.length);
+          if (lines.length)
+            share.href = wa(
+              `Mi lista para la feria (precios CNP de ${monthName(CUR[0][1])}):\n${lines.join("\n")}\nTotal aproximado: ${money(total)}`,
+            );
+          else share.removeAttribute("href");
+        }
+        $("cgrid").innerHTML = CUR.length
+          ? CUR.map(
+              ([n, m, x], i) =>
+                `<button type="button" id="c${i}" data-i="${i}" aria-pressed="false">${n}<small>${money(x)}/kg</small></button>`,
+            ).join("")
+          : `<p><small>No hay precios de referencia actuales.</small></p>`;
+        $("cgrid").onclick = (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          chosen = +b.dataset.i;
+          if (!qty[chosen]) qty[chosen] = 1;
+          basket();
+        };
+        document.querySelector(".keys.ops").onclick = (e) => {
+          const op = e.target.closest("button")?.dataset.op;
+          if (!op) return;
+          if (op == "ac") {
+            qty.fill(0);
+            chosen = -1;
+          } else if (chosen >= 0) {
+            if (op == "c") qty[chosen] = 0;
+            else qty[chosen] = Math.max(0, Math.min(50, qty[chosen] + +op));
+            if (!qty[chosen]) chosen = -1;
+          }
+          basket();
+        };
+        if (CUR.length) basket();
+        // search and "near me"
+        $("q").oninput = () => {
+          query = norm($("q").value.trim());
+          dot = -1;
+          paint();
+        };
+        $("near").onclick = () => {
+          const msg = $("nearmsg");
+          if (!navigator.geolocation) return (msg.textContent = "Este navegador no permite ubicarle.");
+          msg.textContent = "Buscando su ubicación…";
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              here = [pos.coords.latitude, pos.coords.longitude];
+              msg.textContent = "Distancia aproximada al centro de cada pueblo. Su ubicación no sale de este navegador.";
+              pin(null);
+            },
+            () => (msg.textContent = "No se pudo obtener su ubicación."),
+            { timeout: 10000, maximumAge: 600000 },
+          );
+        };
         frame();
         paint();
         season();
@@ -1104,7 +1386,7 @@
           svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
           let side = 1, x = W - g, y = 0, d = `M${x} ${y}`;
           const cross = [],
-            STOPS = { season: "In season", rise: "Prices", prod: "Best month", foot: "Sources" };
+            STOPS = { season: "Temporada", rise: "Precios", prod: "Mejor mes", foot: "Fuentes" };
           const down = (to) => {
             // gentle wiggle on the way down
             const steps = Math.max(1, Math.round((to - y) / 160)),
@@ -1138,7 +1420,7 @@
                 ([cx, cy, label], i) =>
                   `<g class="pin" data-y="${cy}"><path transform="translate(${cx} ${cy})" d="M0 0 C-4 -10 -14 -16 -14 -27 A14 14 0 1 1 14 -27 C14 -16 4 -10 0 0 Z" fill="#f7884a" stroke="#283c21" stroke-width="3"/><circle cx="${cx}" cy="${cy - 27}" r="5.5" fill="#f7e3c4"/>` +
                   (label
-                    ? `<rect x="${cx + 20}" y="${cy - 52}" width="${label.length * 8.4 + 52}" height="28" rx="14" fill="#f7e3c4" stroke="#283c21" stroke-width="2"/><text class="stop" x="${cx + 34}" y="${cy - 33}">Stop ${i + 1} · ${label}</text>`
+                    ? `<rect x="${cx + 20}" y="${cy - 52}" width="${label.length * 8.4 + 52}" height="28" rx="14" fill="#f7e3c4" stroke="#283c21" stroke-width="2"/><text class="stop" x="${cx + 34}" y="${cy - 33}">Parada ${i + 1} · ${label}</text>`
                     : "") +
                   `</g>`,
               )

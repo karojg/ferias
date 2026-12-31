@@ -52,6 +52,8 @@ Phase 0 starts with a prototype instead of interviews. Reason: I am user 0 and I
 - Validation (#2): stops on zero/negative prices, duplicated months or a change above 5x; marks changes above 2x as "jump" (13 in the history, none recent).
 - Terms of use reviewed: none found; see `docs/data.md`.
 
+**Done (2026-12-30, persona walkthrough):** see `docs/persona-review.md` (simulated, not validation). Spanish interface, search and "near me", phone layout, calculator (#7), WhatsApp sharing.
+
 **Next:**
 1. Send the email to CNP (reuse and unit, #4).
 2. Show the prototype to 2 people (Phase 0) and write the go/no-go page.

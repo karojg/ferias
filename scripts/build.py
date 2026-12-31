@@ -5,6 +5,8 @@ from pathlib import Path
 R = Path(__file__).resolve().parent.parent
 DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
 MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+MESES = "ene. feb. mar. abr. may. jun. jul. ago. set. oct. nov. dic.".split()
+UNITS = {"kg": "kg", "unit": "unidad", "bunch": "rollo", "head": "cabeza"}
 LABELS = {  # lat, lon of each province's name
     "San José": (9.62, -84.12), "Alajuela": (10.62, -84.62), "Heredia": (10.52, -84.0),
     "Cartago": (9.78, -83.62), "Guanacaste": (10.42, -85.3), "Puntarenas": (8.98, -83.2),
@@ -54,17 +56,17 @@ def provinces():
 
 
 markets = [[m["name"], m["province"], *point(float(m["lon_approx"]), float(m["lat_approx"])),
-            [DAYS.index(d) for d in m["days"].split("|")], m["hours"], m["address"], m["source"]]
+            [DAYS.index(d) for d in m["days"].split("|")], m["hours"], m["address"], m["source"],
+            float(m["lat_approx"]), float(m["lon_approx"])]
            for m in rows("markets.csv")]
-prices = {p["product"]: [int(p["price_colones"]), p["unit"],
-                         f'{MONTHS[int(p["from"][5:7]) - 1].capitalize()}. {p["from"][:4]}', p["from"]]
+prices = {p["product"]: [int(p["price_colones"]), UNITS[p["unit"]],
+                         f'{MESES[int(p["from"][5:7]) - 1]} {p["from"][:4]}', p["from"]]
           for p in rows("suggested_prices.csv")}
-products = [[s["product"], s["type"][0], prices.get(s["product"], 0), [float(s[m]) for m in MONTHS]]
+spanish = {r["product"]: r["spanish"] for r in rows("product_names.csv")}
+products = [[spanish[s["product"]], s["type"][0], prices.get(s["product"], 0), [float(s[m]) for m in MONTHS]]
             for s in rows("season_2026.csv")]
 labels = [[n, *point(lo, la)] for n, (la, lo) in LABELS.items()]
-NAMES = {"Cebolla": "Onion", "Jengibre": "Ginger", "Papa": "Potato", "Tiquisque": "Tiquisque (malanga)",
-         "Tomate": "Tomato", "Yuca": "Cassava", "Zanahoria": "Carrot",
-         "Yuca parafinada": "waxed", "Yuca sin parafina": "unwaxed"}
+NAMES = {"Yuca parafinada": "parafinada", "Yuca sin parafina": "sin parafina"}
 
 
 def rises():
@@ -90,7 +92,7 @@ def lines(xs):
 
 
 data = (f"const PROV=[\n{lines(provinces())}];\nconst LAB={json.dumps(labels, ensure_ascii=False)};\n"
-        f"// name, province, x, y, days (0=sunday), hours, address, source\nconst MKT=[\n{lines(markets)}];\n"
+        f"// name, province, x, y, days (0=sunday), hours, address, source, lat, lon\nconst MKT=[\n{lines(markets)}];\n"
         f"// product, type, [price, unit, date label, iso date], index jan..dec\nconst PRD=[\n{lines(products)}];\n"
         f"// CNP monthly feria price: product, month, price, previous month, same month a year before, unusual jump\n"
         f"const RISE=[\n{lines(rises())}];")

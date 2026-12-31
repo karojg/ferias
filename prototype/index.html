@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Farmers' markets</title>
+    <title>Ferias del agricultor</title>
     <meta
       name="claude:search"
-      content="Prototype map of Costa Rica's farmers' markets (ferias del agricultor). Hovering over a province shows its markets, with a day filter; below, pick a month or a product to see what is in season and its suggested price. Farmers' market poster look: kale green, cream, carrot, sweet corn and tomato, with hand-cut shapes. Also: ferias, seasonal produce calendar."
+      content="Prototipo: mapa de las ferias del agricultor de Costa Rica con filtros por día y región, búsqueda y ferias cerca de usted; qué está de temporada cada mes; si subieron los precios de feria (CNP) y una calculadora de compra. Estilo afiche de feria."
     />
     <link
       rel="stylesheet"
@@ -308,6 +308,36 @@
       .mapbox {
         position: relative;
       }
+      #q {
+        flex: 1 1 220px;
+        max-width: 360px;
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 2px solid var(--cream);
+        background: #f7e3c414;
+        color: var(--cream);
+        font: 600 16px Figtree, system-ui, sans-serif;
+      }
+      #q::placeholder {
+        color: #f7e3c4b3;
+      }
+      #near {
+        border: 2px solid var(--cream);
+        border-radius: 999px;
+        background: var(--cream);
+        color: var(--kale);
+        padding: 0 14px;
+      }
+      .nearmsg {
+        font-size: 14px;
+        opacity: 0.9;
+      }
+      #list .km {
+        display: inline;
+        font-weight: 700;
+        color: var(--corn);
+      }
       .back {
         position: absolute;
         top: 8px;
@@ -441,23 +471,29 @@
           grid-template-columns: minmax(0, 1fr);
         }
         #list {
-          max-height: none;
+          max-height: 60vh;
         }
       }
     </style>
     <section id="map" class="band">
       <svg class="wave" aria-hidden="true"><use href="#v-wave" /></svg>
       <div class="in">
-        <h1>Where is there a farmers' market?</h1>
-        <p>Pick a day and a region, or tap a province on the map.</p>
+        <h1>¿Dónde hay feria?</h1>
+        <p>Elija un día y una región, busque por nombre o cantón, o toque una provincia en el mapa.</p>
         <div class="filters">
           <div class="filter">
-            <span class="flabel" id="lday">Day</span>
+            <span class="flabel" id="lday">Día</span>
             <div class="chips" id="days" role="group" aria-labelledby="lday"></div>
           </div>
           <div class="filter">
-            <span class="flabel" id="lreg">Region</span>
+            <span class="flabel" id="lreg">Región</span>
             <div class="chips" id="provs" role="group" aria-labelledby="lreg"></div>
+          </div>
+          <div class="filter">
+            <label class="flabel" for="q">Buscar</label>
+            <input id="q" type="search" placeholder="Nombre, cantón o barrio" autocomplete="off" />
+            <button id="near" type="button">📍 Cerca de mí</button>
+            <span id="nearmsg" class="nearmsg" aria-live="polite"></span>
           </div>
         </div>
         <div class="two">
@@ -465,9 +501,9 @@
             <svg
               id="svg"
               role="img"
-              aria-label="Map of Costa Rica with markets by province"
+              aria-label="Mapa de Costa Rica con las ferias por provincia"
             ></svg>
-            <button id="back" class="back" hidden>← Whole country</button>
+            <button id="back" class="back" hidden>← Todo el país</button>
             <div id="tip" class="tip" hidden></div>
           </div>
           <div>
@@ -477,9 +513,7 @@
           </div>
         </div>
         <p>
-          There are 53 markets on the map and more are missing. Each dot marks
-          the town, not the entrance. Some data is from 2023 and hours change on
-          holidays: check before you go.
+          Hay 53 ferias en el mapa y faltan otras. Cada punto marca el pueblo, no la entrada. Algunos datos son de 2023 y los horarios cambian en feriados: confirme antes de ir.
         </p>
       </div>
     </section>
@@ -533,19 +567,17 @@
       <svg class="wave" aria-hidden="true"><use href="#v-wave" /></svg>
       <div class="in">
         <h2 id="tmonth"></h2>
-        <div class="chips" id="months" role="group" aria-label="Month"></div>
+        <div class="chips" id="months" role="group" aria-label="Mes"></div>
         <p>
-          How much pricier or cheaper each product usually is in this month
-          than over the rest of the year, from Cenada wholesale prices
-          2018–2025 (PIMA). It is a seasonal pattern, not today's price.
+          Cuánto más caro o más barato suele estar cada producto en este mes que en el resto del año, según precios mayoristas de Cenada 2018–2025 (PIMA). Es un patrón de temporada, no el precio de hoy.
         </p>
         <div class="sides">
           <div class="yes">
-            <h3>Good time</h3>
+            <h3>Buen momento</h3>
             <div id="yes"></div>
           </div>
           <div class="no">
-            <h3>Better to wait</h3>
+            <h3>Mejor esperar</h3>
             <div id="no"></div>
           </div>
         </div>
@@ -643,6 +675,148 @@
         --line: #e3caa4;
         --tomato: #b5120f;
       }
+      .share {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 999px;
+        background: var(--kale);
+        color: var(--cream);
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .calc-t {
+        margin-top: 12px;
+      }
+      .calc {
+        max-width: 560px;
+        margin-top: 10px;
+        padding: 18px;
+        border-radius: 28px;
+        background: var(--kale);
+        box-shadow:
+          inset 0 -6px 0 #0004,
+          0 10px 24px #0003;
+      }
+      .screen {
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: #b5bc76;
+        color: #1d2b17;
+        box-shadow: inset 0 3px 8px #0005;
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      }
+      #ctape {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        font-size: 13px;
+        max-height: 92px;
+        overflow-y: auto;
+        opacity: 0.8;
+      }
+      #ctape li {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .scr-sel {
+        margin-top: 6px;
+        font-size: 15px;
+        min-height: 1.4em;
+      }
+      .scr-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-top: 2px dashed #1d2b1766;
+        margin-top: 6px;
+        padding-top: 4px;
+      }
+      .scr-total b {
+        font-size: 34px;
+        letter-spacing: 1px;
+      }
+      .keys {
+        display: grid;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .keys.prod {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .keys.ops {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      .keys button,
+      .keys .eq {
+        position: relative;
+        min-height: 56px;
+        border: 0;
+        border-radius: 14px;
+        background: var(--cream);
+        color: var(--kale);
+        box-shadow: 0 4px 0 #0005;
+        font: 700 15px Figtree, system-ui, sans-serif;
+        line-height: 1.15;
+        padding: 6px 4px;
+        cursor: pointer;
+        transition: transform 0.05s, box-shadow 0.05s;
+      }
+      .keys button:active,
+      .keys .eq:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 #0005;
+      }
+      .keys.prod button small {
+        display: block;
+        font-weight: 500;
+        font-size: 12px;
+        opacity: 0.75;
+      }
+      .keys.prod button.has {
+        background: var(--corn);
+      }
+      .keys.prod button.sel {
+        outline: 3px solid var(--carrot);
+        outline-offset: 2px;
+      }
+      .keys.prod button i {
+        position: absolute;
+        top: -8px;
+        right: -6px;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: var(--carrot);
+        color: var(--kale);
+        font: 800 12px Figtree, sans-serif;
+        font-style: normal;
+      }
+      .keys.ops button {
+        font-size: 20px;
+      }
+      .keys.ops .warn {
+        background: var(--carrot);
+      }
+      .keys .eq {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--corn);
+        font-size: 18px;
+        text-decoration: none;
+      }
+      .keys .eq[aria-disabled="true"] {
+        opacity: 0.45;
+        pointer-events: none;
+      }
+      @media (max-width: 520px) {
+        .keys.prod {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
       #rise table {
         width: 100%;
         border-collapse: collapse;
@@ -672,24 +846,42 @@
     <section id="rise" class="band">
       <svg class="wave" aria-hidden="true"><use href="#v-wave" /></svg>
       <div class="in">
-        <h2>Did it go up?</h2>
+        <h2>¿Subió?</h2>
         <p>
-          Average price at ferias, per kg, from the CNP's monthly national prices.
-          The CNP file does not state the unit; ¢/kg is inferred (see the data notes).
+          Precio promedio en ferias, según los precios nacionales mensuales del CNP. El archivo del CNP no indica la unidad (₡/kg es una inferencia) ni a qué región corresponde el promedio.
         </p>
         <div style="overflow-x: auto">
           <table>
             <thead>
               <tr>
-                <th>Product</th>
-                <th>Feria price</th>
-                <th>Month</th>
-                <th>vs. month before</th>
-                <th>vs. a year before</th>
+                <th>Producto</th>
+                <th>Precio en feria</th>
+                <th>Mes</th>
+                <th>vs. mes anterior</th>
+                <th>vs. hace un año</th>
               </tr>
             </thead>
             <tbody id="rows"></tbody>
           </table>
+        </div>
+        <p><a id="sharep" class="share" target="_blank" rel="noopener">Compartir precios por WhatsApp</a></p>
+        <h3 class="calc-t">Calcule su compra</h3>
+        <p>Toque un producto y use las teclas para cambiar los kilos. Solo aparecen productos con un precio de feria actual.</p>
+        <div class="calc" role="group" aria-label="Calculadora de compra">
+          <div class="screen" aria-live="polite">
+            <ol id="ctape"></ol>
+            <div class="scr-sel" id="csel">Elija un producto</div>
+            <div class="scr-total"><small>TOTAL ≈</small><b id="ctotal">₡0</b></div>
+          </div>
+          <div id="cgrid" class="keys prod"></div>
+          <div class="keys ops">
+            <button type="button" data-op="-0.5" aria-label="Quitar medio kilo">−½</button>
+            <button type="button" data-op="0.5" aria-label="Agregar medio kilo">+½</button>
+            <button type="button" data-op="1" aria-label="Agregar un kilo">+1</button>
+            <button type="button" data-op="c" class="warn" aria-label="Borrar el producto elegido">C</button>
+            <button type="button" data-op="ac" class="warn" aria-label="Vaciar la canasta">AC</button>
+            <a id="sharec" class="eq" target="_blank" rel="noopener" aria-disabled="true">= WhatsApp</a>
+          </div>
         </div>
       </div>
     </section>
@@ -697,13 +889,13 @@
       <svg class="wave" aria-hidden="true"><use href="#v-wave" /></svg>
       <div class="in">
         <div class="head">
-          <h2>When should I buy</h2>
-          <div class="chips" id="kind" role="group" aria-label="Type">
-            <button data-k="" aria-pressed="true">All</button>
-            <button data-k="f" aria-pressed="false">Fruit</button>
-            <button data-k="v" aria-pressed="false">Vegetable</button>
+          <h2>¿Cuándo conviene comprar?</h2>
+          <div class="chips" id="kind" role="group" aria-label="Tipo">
+            <button data-k="" aria-pressed="true">Todos</button>
+            <button data-k="f" aria-pressed="false">Frutas</button>
+            <button data-k="v" aria-pressed="false">Verduras</button>
           </div>
-          <select id="sel" aria-label="Product"></select>
+          <select id="sel" aria-label="Producto"></select>
         </div>
         <p id="res" aria-live="polite"></p>
         <div id="bars"></div>
@@ -711,32 +903,27 @@
     </section>
     <footer id="foot" class="band">
       <div class="in">
-        <h2>Where the data comes from</h2>
+        <h2>De dónde salen los datos</h2>
         <p>
-          Markets: La Teja, with information from the Junta Nacional de Ferias;
-          the Junta's list; and local guides. Each market shows its source.
+          Ferias: La Teja, con información de la Junta Nacional de Ferias; la lista de la Junta; y guías locales. Cada feria muestra su fuente.
         </p>
         <p>
-          Season:
+          Temporada:
           <a
             href="https://www.pima.go.cr/wp-content/uploads/2026/05/Frutas-y-Hortalizas-Calendario-Estacionalidad-segun-Precios-para-el-ano-2026.pdf"
-            >PIMA 2026 calendar</a
-          >, with Cenada wholesale prices from 2018 to 2025. It is a trend, not
-          a forecast.
+            >Calendario PIMA 2026</a
+          >, con precios mayoristas de Cenada de 2018 a 2025. Es una tendencia, no un pronóstico.
         </p>
         <p>
-          Did it go up:
+          ¿Subió?:
           <a href="https://www.cnp.go.cr/sim/Precios_Nac_Mensuales.aspx"
-            >CNP monthly national prices</a
-          >, feria column, one file per product. Published with a delay of a few
-          months; a price older than 6 months is not shown.
+            >Precios nacionales mensuales del CNP</a
+          >, columna de ferias, un archivo por producto. Se publican con unos meses de atraso; un precio de más de 6 meses no se muestra.
         </p>
         <p>
-          Prices: CNP suggested price lists for August 15–17, 2025 and September
-          4–6, 2026. They are from a single date, not an average or this week's
-          price.
+          Precios sugeridos: listas del CNP del 15 al 17 de agosto de 2025 y del 4 al 6 de setiembre de 2026. Son de una sola fecha, no un promedio ni el precio de esta semana.
         </p>
-        <p>Provinces: Natural Earth.</p>
+        <p>Provincias: Natural Earth. Los nombres de productos de PIMA los tradujimos de vuelta al español; falta revisarlos contra el PDF.</p>
       </div>
     </footer>
     <script>
@@ -750,144 +937,127 @@
 ["San José", "M484 334.9L486.5 334.5L493 332.4L497.8 329.5L502.4 316.3L502.1 314.4L498.2 310.3L497.7 304.3L497.1 302.3L493.9 298.8L488.2 290.4L487.3 288.4L487.1 287.1L488.4 286.7L499.2 285.8L504 284.8L509.4 284.4L510.6 283.9L512.1 282.4L516.9 276.2L526 275.3L523.8 277.5L522.2 279.7L518.8 290.9L522.8 303.8L525.9 306.9L529.6 309.3L535.5 316.3L536.1 318.5L536.6 325L537.7 330.5L537.2 332.5L535.5 334.4L531.1 335.2L528 338.6L526.3 339.1L525 338.5L522.8 338.2L516.3 338.3L504.7 342.4L498.2 353.2L497.8 355.3L504.1 358.3L497 369.8L495.1 371.8L492.1 373.9L487.8 377.8L485.4 382.2L485.3 384.7L485.6 385.4L486.5 386.1L487.9 386.1L492.9 384.4L496.5 384.8L505.6 382.8L507.6 383.1L509.1 387.9L510.7 391L515.5 392.5L516.8 393.7L517.1 394.8L519.3 398.5L524.7 405.6L526 406.8L529.7 408.1L534.8 410.6L536 410.9L538.9 409.8L541.9 410.4L543 411.4L544.9 414.5L548.2 421.8L550.3 424.7L551 425.3L557.1 426.7L563 426.1L566.4 430.5L567.6 431.2L571.4 432.5L573.1 433.8L574.7 440.4L575.1 440.8L581 438.5L584.7 438.8L586.7 438.3L588.2 437.2L590.7 433.4L593.7 432.5L599.9 439.1L602.1 440.9L605.1 442.3L631 458.1L639.2 480.7L641.3 483.6L645.2 486.6L639.8 492.3L638.4 494.5L636.2 502L628.9 510.6L627.9 512.5L625.4 525.1L625.5 525.8L626.3 526.6L628.5 527L630.3 528.5L632.8 528.6L633.3 528.9L634.1 530.6L634.7 533L634.9 536L632.1 542.3L632.7 549.1L632.2 551.3L629 553.7L626.3 557.5L625.4 558.3L624.2 558.5L622.8 558.1L621.7 557.5L619.2 555L618.6 554.7L617.1 554.7L612.3 555.2L611.7 554.9L589.4 540.3L587 537.4L584.7 529.1L583.8 527.6L578.2 520.7L574.8 517.4L571.7 516L568.9 516.2L567.2 517.1L564.2 521L562.9 521.3L561 520.8L548.8 515.2L547.1 513.7L545.5 511.6L544.3 509.2L542.8 504.2L542.3 499.9L542.6 497.4L540.1 493.7L532.2 485.6L530.9 480.1L528.7 475.9L527.2 474.5L526.5 474.4L523.8 474.9L522.1 476.7L518.3 475.5L502.2 464.6L496.6 459.1L492.6 451.4L487.2 448.9L486.3 447.4L487.4 445L487.6 442.4L487.1 439.3L486.1 437L484.2 436.2L482 435.9L478.8 435.9L476.5 436.3L475.4 436.1L473.5 435.4L470.8 432.7L470.3 431L470.9 427.3L470.9 425.1L470.4 423.2L468.9 421.4L466.1 420.9L455.1 421.9L451.4 421.6L448.2 420.2L439.4 420.4L436.8 420L434.7 417.5L432.5 415.6L428.9 415.3L418.3 415.9L411.9 417.1L409 417L407 417.7L407.8 423.3L407.7 424.8L406.9 426.2L402.6 430L400.7 433.5L399.3 434.4L397.3 434.3L394.6 431.8L393.3 431.5L388.7 432.5L387.1 432.4L385.3 431.7L377.7 433L375.2 432.7L372.7 430.5L371.1 428.4L369.4 424.2L367.6 415.3L361.5 404.2L361.6 398.6L359.1 389.3L359.1 387.9L359.6 386.8L360.7 386.1L362.8 385.7L368.3 385.9L369.6 385.5L370.6 384.5L371.3 381.5L371.2 380.1L371 379.1L369.8 376.8L368.4 374.8L366 372.7L361.9 370.7L364.1 368.9L365.9 368.8L366.3 368.4L367 365.5L371.6 359.8L371.6 358.4L372.3 357.5L378.2 354.1L381.1 351.2L381.6 350.3L383.6 349L391.2 345.7L402.2 344.8L408.2 343.6L412.9 345L424.2 347.1L428.6 346.5L445 341.9L451.9 339.6L455.5 335.7L459.8 334.9L467.5 338.6L476.5 334.5L484 334.9Z"],
 ["Cartago", "M526.3 339.1L528 338.6L531.1 335.2L535.5 334.4L537.2 332.5L537.7 330.5L536.6 325L536.1 318.5L535.5 316.3L529.6 309.3L525.9 306.9L522.8 303.8L518.8 290.9L549.7 304.9L599.4 328.4L605.9 330.7L641.4 331L667.5 331.6L672.4 332.6L668.8 338L666.8 342.1L666 346.5L666.4 352L669.2 360.9L669.9 365.4L668.2 369.7L650.3 392L648.3 395.1L642.8 409.2L628.6 426.4L625.1 433.4L624.3 441L625.3 446.5L626.8 449.9L628.6 452.1L630.2 455.4L631 458.1L605.1 442.3L602.1 440.9L599.9 439.1L593.7 432.5L590.7 433.4L588.2 437.2L586.7 438.3L584.7 438.8L581 438.5L579 439.1L575.6 440.8L575.1 440.8L574.7 440.4L573.4 434.4L572.5 433.2L571.4 432.5L567.6 431.2L566.4 430.5L563 426.1L557.1 426.7L551 425.3L549.5 423.8L548.2 421.8L544.9 414.5L543 411.4L541.9 410.4L538.9 409.8L536 410.9L534.8 410.6L529.7 408.1L526 406.8L524.7 405.6L519.3 398.5L517.1 394.8L516.8 393.7L515.5 392.5L510.7 391L509.1 387.9L507.6 383.1L505.6 382.8L496.5 384.8L492.9 384.4L487.9 386.1L486.5 386.1L485.6 385.4L485.2 384L485.4 382.2L487.8 377.8L492.1 373.9L495.1 371.8L497 369.8L504.1 358.3L497.8 355.3L498.2 353.2L504.7 342.4L516.3 338.3L522.8 338.2L525 338.5L526.3 339.1Z"]];
 const LAB=[["San José", 475.2, 420.0], ["Alajuela", 352.1, 170.0], ["Heredia", 504.7, 195.0], ["Cartago", 598.3, 380.0], ["Guanacaste", 184.7, 220.0], ["Puntarenas", 701.7, 580.0], ["Limón", 689.4, 362.5]];
-// name, province, x, y, days (0=sunday), hours, address, source
+// name, province, x, y, days (0=sunday), hours, address, source, lat, lon
 const MKT=[
-["Plaza González Víquez", "San José", 486.5, 344.1, [6], "", "", "La Teja, Dec. 2023"],
-["Pavas", "San José", 472.0, 338.0, [6], "", "", "La Teja, Dec. 2023"],
-["Lomas del Río, Pavas", "San José", 470.2, 334.9, [6], "", "", "La Teja, Dec. 2023"],
-["Feria Verde de Aranjuez", "San José", 488.0, 340.0, [6], "7 a.m. to noon", "Organic products", "Agenttravel"],
-["Hatillo", "San José", 480.1, 345.3, [0], "", "Across from Más x Menos, Hatillo 2", "La Teja, Dec. 2023"],
-["San Sebastián", "San José", 483.8, 347.8, [6], "", "", "La Teja, Dec. 2023"],
-["Villa Olímpica, Desamparados", "San José", 486.2, 350.3, [6], "", "", "La Teja, Dec. 2023"],
-["Barrio Valencia, San Rafael Abajo", "San José", 484.5, 352.5, [6], "", "", "La Teja, Dec. 2023"],
-["San Juan de Dios, Desamparados", "San José", 483.3, 355.0, [6], "", "", "La Teja, Dec. 2023"],
-["La Capri, Desamparados", "San José", 488.5, 355.5, [0], "", "Beside the sports field", "La Teja, Dec. 2023"],
-["Alajuelita", "San José", 479.8, 349.8, [6], "", "North side of the Catholic church", "La Teja, Dec. 2023"],
-["La Aurora, Alajuelita", "San José", 478.1, 352.0, [6], "", "", "La Teja, Dec. 2023"],
-["Aserrí", "San José", 482.3, 359.5, [6], "", "Across from the high school", "Junta de Ferias, undated list"],
-["Curridabat", "San José", 496.3, 346.0, [6], "", "", "La Teja, Dec. 2023"],
-["Vargas Araya, Montes de Oca", "San José", 494.4, 340.5, [6], "", "", "La Teja, Dec. 2023"],
-["Tibás", "San José", 485.0, 335.8, [6], "", "", "La Teja, Dec. 2023"],
-["Guachipelín, Escazú", "San José", 466.3, 338.8, [0], "", "", "La Teja, Dec. 2023"],
-["Santa Ana", "San José", 459.9, 342.0, [0], "", "", "La Teja, Dec. 2023"],
-["Ciudad Colón", "San José", 445.1, 346.3, [6], "", "", "La Teja, Dec. 2023"],
-["Pérez Zeledón", "San José", 577.8, 481.8, [4], "5 a.m. to 5 p.m.", "", "La Teja, Dec. 2023"],
-["Tinamastes", "San José", 560.1, 501.3, [2], "8 a.m. to noon", "Community hall; organic market", "The Costa Rica Directory"],
-["Alajuela, Plaza Ferias", "Alajuela", 448.6, 323.0, [5, 6], "", "200 m west of the Santa Anita gas station", "La Teja, Dec. 2023"],
-["Grecia", "Alajuela", 426.9, 309.0, [5, 6], "Friday noon to 8 p.m. and Saturday 6 a.m. to noon", "Fairground, 1 km south of the park", "Ticos.cr, 2026"],
-["Naranjo", "Alajuela", 411.6, 300.5, [5], "", "", "La Teja, Dec. 2023"],
-["Atenas", "Alajuela", 411.4, 330.5, [5], "", "100 m south of the municipal market", "Junta de Ferias, undated list"],
-["Orotina", "Alajuela", 376.0, 347.0, [5], "", "", "La Teja, Dec. 2023"],
-["Ciudad Quesada", "Alajuela", 399.6, 244.0, [4, 5], "", "", "La Teja, Dec. 2023"],
-["La Fortuna", "Alajuela", 345.9, 207.3, [5], "", "Community hall", "Junta de Ferias, undated list"],
-["Cartago, El Molino", "Cartago", 522.2, 360.0, [6], "", "", "La Teja, Dec. 2023"],
-["San Rafael de Oreamuno", "Cartago", 528.8, 357.0, [6], "6 a.m. to 2 p.m.", "300 m north of the Catholic church", "Oreamuno Turístico"],
-["Paraíso", "Cartago", 537.8, 365.4, [6], "", "", "La Teja, Dec. 2023"],
-["Llanos de Santa Lucía, Paraíso", "Cartago", 533.8, 364.0, [0], "", "", "La Teja, Dec. 2023"],
-["Tejar", "Cartago", 518.7, 363.8, [6], "", "", "La Teja, Dec. 2023"],
-["Tres Ríos", "Cartago", 507.9, 348.3, [6], "", "", "La Teja, Dec. 2023"],
-["Villas de Ayarco", "Cartago", 502.7, 345.8, [6], "", "", "La Teja, Dec. 2023"],
-["Heredia, downtown", "Heredia", 475.2, 326.8, [5, 6], "", "Avenida 14", "La Teja, Dec. 2023"],
-["Belén", "Heredia", 458.9, 330.0, [6], "", "", "La Teja, Dec. 2023"],
-["Santo Domingo", "Heredia", 482.6, 330.0, [6], "", "", "La Teja, Dec. 2023"],
-["San Luis de Santo Domingo", "Heredia", 496.8, 323.0, [0], "", "", "La Teja, Dec. 2023"],
-["San Rafael de Heredia", "Heredia", 479.8, 321.8, [0], "", "", "La Teja, Dec. 2023"],
-["San Isidro de Heredia", "Heredia", 490.9, 320.5, [0], "", "", "La Teja, Dec. 2023"],
-["Liberia", "Guanacaste", 150.2, 166.3, [4], "5 a.m. to 6 p.m.", "", "La Teja, Dec. 2023"],
-["Sámara", "Guanacaste", 128.3, 354.5, [6], "7 a.m. to 2 p.m.", "", "La Teja, Dec. 2023"],
-["Tamarindo", "Guanacaste", 52.4, 250.3, [6], "8 a.m. to 1 p.m.", "Next to the bus terminal", "Agenttravel"],
-["Barranca", "Puntarenas", 328.7, 327.5, [5], "", "Polideportivo Lepanteño Moraga", "La Teja, Dec. 2023"],
-["Esparza", "Puntarenas", 341.0, 326.5, [5, 6], "", "", "La Teja, Dec. 2023"],
-["Jicaral", "Puntarenas", 233.9, 363.5, [5], "", "Small plaza by the little park", "Junta de Ferias, undated list"],
-["Jacó", "Puntarenas", 349.9, 421.3, [4, 5], "Thursday 9 a.m. to 9 p.m. and Friday 6 to 11 a.m.", "Central park", "The Costa Rica Directory"],
-["Quepos", "Puntarenas", 464.8, 467.3, [6], "", "", "La Teja, Dec. 2023"],
-["San Vito", "Puntarenas", 758.1, 619.8, [5], "", "100 m north of the park", "Junta de Ferias, undated list"],
-["Ciudad Neily", "Puntarenas", 764.9, 662.5, [6], "", "", "La Teja, Dec. 2023"],
-["Guápiles", "Limón", 557.2, 271.3, [6], "", "Beside the Mucap building", "Junta de Ferias, undated list"],
-["Limón, downtown", "Limón", 741.6, 326.8, [5, 6], "", "Barrio San Juan, across from the cemetery", "Junta de Ferias, undated list"]];
+["Plaza González Víquez", "San José", 486.5, 344.1, [6], "", "", "La Teja, dic. 2023", 9.9237, -84.074],
+["Pavas", "San José", 472.0, 338.0, [6], "", "", "La Teja, dic. 2023", 9.948, -84.133],
+["Lomas del Río, Pavas", "San José", 470.2, 334.9, [6], "", "", "La Teja, dic. 2023", 9.9605, -84.14],
+["Feria Verde de Aranjuez", "San José", 488.0, 340.0, [6], "7 a. m. a mediodía", "Productos orgánicos", "Agenttravel", 9.94, -84.068],
+["Hatillo", "San José", 480.1, 345.3, [0], "", "Frente al Más x Menos, Hatillo 2", "La Teja, dic. 2023", 9.919, -84.1],
+["San Sebastián", "San José", 483.8, 347.8, [6], "", "", "La Teja, dic. 2023", 9.909, -84.085],
+["Villa Olímpica, Desamparados", "San José", 486.2, 350.3, [6], "", "", "La Teja, dic. 2023", 9.899, -84.075],
+["Barrio Valencia, San Rafael Abajo", "San José", 484.5, 352.5, [6], "", "", "La Teja, dic. 2023", 9.89, -84.082],
+["San Juan de Dios, Desamparados", "San José", 483.3, 355.0, [6], "", "", "La Teja, dic. 2023", 9.88, -84.087],
+["La Capri, Desamparados", "San José", 488.5, 355.5, [0], "", "Al lado de la plaza de deportes", "La Teja, dic. 2023", 9.878, -84.066],
+["Alajuelita", "San José", 479.8, 349.8, [6], "", "Costado norte de la iglesia católica", "La Teja, dic. 2023", 9.901, -84.101],
+["La Aurora, Alajuelita", "San José", 478.1, 352.0, [6], "", "", "La Teja, dic. 2023", 9.892, -84.108],
+["Aserrí", "San José", 482.3, 359.5, [6], "", "Frente al colegio", "Junta de Ferias, lista sin fecha", 9.862, -84.091],
+["Curridabat", "San José", 496.3, 346.0, [6], "", "", "La Teja, dic. 2023", 9.916, -84.034],
+["Vargas Araya, Montes de Oca", "San José", 494.4, 340.5, [6], "", "", "La Teja, dic. 2023", 9.938, -84.042],
+["Tibás", "San José", 485.0, 335.8, [6], "", "", "La Teja, dic. 2023", 9.957, -84.08],
+["Guachipelín, Escazú", "San José", 466.3, 338.8, [0], "", "", "La Teja, dic. 2023", 9.945, -84.156],
+["Santa Ana", "San José", 459.9, 342.0, [0], "", "", "La Teja, dic. 2023", 9.932, -84.182],
+["Ciudad Colón", "San José", 445.1, 346.3, [6], "", "", "La Teja, dic. 2023", 9.915, -84.242],
+["Pérez Zeledón", "San José", 577.8, 481.8, [4], "5 a. m. a 5 p. m.", "", "La Teja, dic. 2023", 9.373, -83.703],
+["Tinamastes", "San José", 560.1, 501.3, [2], "8 a. m. a mediodía", "Salón comunal; feria orgánica", "The Costa Rica Directory", 9.295, -83.775],
+["Alajuela, Plaza Ferias", "Alajuela", 448.6, 323.0, [5, 6], "", "200 m oeste de la gasolinera Santa Anita", "La Teja, dic. 2023", 10.008, -84.228],
+["Grecia", "Alajuela", 426.9, 309.0, [5, 6], "Viernes de mediodía a 8 p. m. y sábado de 6 a. m. a mediodía", "Campo ferial, 1 km sur del parque", "Ticos.cr, 2026", 10.064, -84.316],
+["Naranjo", "Alajuela", 411.6, 300.5, [5], "", "", "La Teja, dic. 2023", 10.098, -84.378],
+["Atenas", "Alajuela", 411.4, 330.5, [5], "", "100 m sur del mercado municipal", "Junta de Ferias, lista sin fecha", 9.978, -84.379],
+["Orotina", "Alajuela", 376.0, 347.0, [5], "", "", "La Teja, dic. 2023", 9.912, -84.523],
+["Ciudad Quesada", "Alajuela", 399.6, 244.0, [4, 5], "", "", "La Teja, dic. 2023", 10.324, -84.427],
+["La Fortuna", "Alajuela", 345.9, 207.3, [5], "", "Salón comunal", "Junta de Ferias, lista sin fecha", 10.471, -84.645],
+["Cartago, El Molino", "Cartago", 522.2, 360.0, [6], "", "", "La Teja, dic. 2023", 9.86, -83.929],
+["San Rafael de Oreamuno", "Cartago", 528.8, 357.0, [6], "6 a. m. a 2 p. m.", "300 m norte de la iglesia católica", "Oreamuno Turístico", 9.872, -83.902],
+["Paraíso", "Cartago", 537.8, 365.4, [6], "", "", "La Teja, dic. 2023", 9.8383, -83.8656],
+["Llanos de Santa Lucía, Paraíso", "Cartago", 533.8, 364.0, [0], "", "", "La Teja, dic. 2023", 9.844, -83.882],
+["Tejar", "Cartago", 518.7, 363.8, [6], "", "", "La Teja, dic. 2023", 9.845, -83.943],
+["Tres Ríos", "Cartago", 507.9, 348.3, [6], "", "", "La Teja, dic. 2023", 9.907, -83.987],
+["Villas de Ayarco", "Cartago", 502.7, 345.8, [6], "", "", "La Teja, dic. 2023", 9.917, -84.008],
+["Heredia, centro", "Heredia", 475.2, 326.8, [5, 6], "", "Avenida 14", "La Teja, dic. 2023", 9.993, -84.12],
+["Belén", "Heredia", 458.9, 330.0, [6], "", "", "La Teja, dic. 2023", 9.98, -84.186],
+["Santo Domingo", "Heredia", 482.6, 330.0, [6], "", "", "La Teja, dic. 2023", 9.98, -84.09],
+["San Luis de Santo Domingo", "Heredia", 496.8, 323.0, [0], "", "", "La Teja, dic. 2023", 10.008, -84.032],
+["San Rafael de Heredia", "Heredia", 479.8, 321.8, [0], "", "", "La Teja, dic. 2023", 10.013, -84.101],
+["San Isidro de Heredia", "Heredia", 490.9, 320.5, [0], "", "", "La Teja, dic. 2023", 10.018, -84.056],
+["Liberia", "Guanacaste", 150.2, 166.3, [4], "5 a. m. a 6 p. m.", "", "La Teja, dic. 2023", 10.635, -85.44],
+["Sámara", "Guanacaste", 128.3, 354.5, [6], "7 a. m. a 2 p. m.", "", "La Teja, dic. 2023", 9.882, -85.529],
+["Tamarindo", "Guanacaste", 52.4, 250.3, [6], "8 a. m. a 1 p. m.", "Al lado de la terminal de buses", "Agenttravel", 10.299, -85.837],
+["Barranca", "Puntarenas", 328.7, 327.5, [5], "", "Polideportivo Lepanteño Moraga", "La Teja, dic. 2023", 9.99, -84.715],
+["Esparza", "Puntarenas", 341.0, 326.5, [5, 6], "", "", "La Teja, dic. 2023", 9.994, -84.665],
+["Jicaral", "Puntarenas", 233.9, 363.5, [5], "", "Plazoleta junto al parquecito", "Junta de Ferias, lista sin fecha", 9.846, -85.1],
+["Jacó", "Puntarenas", 349.9, 421.3, [4, 5], "Jueves de 9 a. m. a 9 p. m. y viernes de 6 a 11 a. m.", "Parque central", "The Costa Rica Directory", 9.615, -84.629],
+["Quepos", "Puntarenas", 464.8, 467.3, [6], "", "", "La Teja, dic. 2023", 9.431, -84.162],
+["San Vito", "Puntarenas", 758.1, 619.8, [5], "", "100 m norte del parque", "Junta de Ferias, lista sin fecha", 8.821, -82.971],
+["Ciudad Neily", "Puntarenas", 764.9, 662.5, [6], "", "", "La Teja, dic. 2023", 8.65, -82.943],
+["Guápiles", "Limón", 557.2, 271.3, [6], "", "Al lado del edificio de Mucap", "Junta de Ferias, lista sin fecha", 10.215, -83.787],
+["Limón, centro", "Limón", 741.6, 326.8, [5, 6], "", "Barrio San Juan, frente al cementerio", "Junta de Ferias, lista sin fecha", 9.993, -83.038]];
 // product, type, [price, unit, date label, iso date], index jan..dec
 const PRD=[
-["Hass avocado (domestic)", "f", [2410, "kg", "Sep. 2026", "2026-09-04"], [0.9845, 1.0133, 1.077, 1.2168, 1.1988, 1.0448, 0.973, 0.9252, 0.9215, 0.9161, 0.915, 0.9202]],
-["Star fruit", "f", 0, [0.9223, 0.999, 1.1206, 1.1741, 1.0548, 0.9571, 0.9446, 0.9385, 0.9864, 0.9761, 0.9837, 0.9428]],
-["Cas guava", "f", 0, [1.1048, 1.0575, 1.0248, 1.0138, 1.0085, 0.9983, 0.9578, 0.9361, 0.9361, 0.9528, 0.9546, 1.055]],
-["Strawberry", "f", [2765, "kg", "Sep. 2026", "2026-09-04"], [1.0142, 0.9392, 0.9481, 0.9367, 0.9289, 1.0013, 1.0084, 0.9559, 0.8859, 1.0248, 1.1741, 1.1826]],
-["Soursop", "f", 0, [0.9508, 0.9515, 0.9765, 0.9652, 0.9042, 0.8766, 0.94, 1.0688, 1.0561, 1.1014, 1.1182, 1.1019]],
-["Taiwanese guava", "f", 0, [0.8603, 1.0429, 1.1205, 1.0939, 0.887, 0.931, 0.9596, 0.9308, 0.968, 1.0735, 1.0816, 1.0509]],
-["Rangpur lime (mandarino)", "f", [70, "unit", "Aug. 2025", "2025-08-15"], [0.7453, 1.0016, 1.5524, 1.796, 1.4999, 1.0903, 0.9171, 0.8146, 0.7106, 0.646, 0.6007, 0.6255]],
-["Key lime (mesino)", "f", [10, "unit", "Aug. 2025", "2025-08-15"], [1.4666, 1.6225, 1.7736, 1.5458, 0.9948, 0.6896, 0.5563, 0.4909, 0.4535, 0.5383, 0.7676, 1.1006]],
-["Tommy mango", "f", [1250, "kg", "Sep. 2026", "2026-09-04"], [1.4483, 1.1965, 0.5955, 0.4554, 0.4565, 0.4907, 0.5536, 0.8996, 1.2819, 1.597, 1.6418, 1.638]],
-["Passion fruit", "f", [1340, "kg", "Aug. 2025", "2025-08-15"], [1.0452, 1.1165, 1.0228, 0.9657, 0.9625, 0.9602, 1.0108, 0.9945, 0.972, 0.9667, 0.9717, 1.0114]],
-["Cantaloupe", "f", [800, "kg", "Sep. 2026", "2026-09-04"], [0.8587, 0.8233, 0.8061, 0.7903, 0.8904, 1.0235, 1.0056, 0.9758, 1.0509, 1.3236, 1.256, 1.1957]],
-["Blackberry", "f", [2480, "kg", "Aug. 2025", "2025-08-15"], [0.9279, 0.937, 0.9096, 0.916, 0.9604, 1.0271, 1.0704, 1.1022, 1.0898, 1.0497, 1.0197, 0.9902]],
-["Orange", "f", [135, "unit", "Aug. 2025", "2025-08-15"], [0.9442, 0.9358, 0.9439, 0.9448, 0.9411, 0.9525, 1.0149, 1.0991, 1.086, 1.0781, 1.041, 1.0186]],
-["Papaya", "f", [695, "kg", "Sep. 2026", "2026-09-04"], [1.2925, 0.9922, 0.845, 0.8614, 0.9431, 0.8584, 0.9084, 1.046, 0.974, 0.9333, 1.0046, 1.3411]],
-["Pineapple", "f", [1410, "unit", "Aug. 2025", "2025-08-15"], [0.9874, 0.9741, 0.9508, 0.924, 0.9025, 0.975, 1.123, 1.1432, 1.0522, 0.9806, 0.9469, 1.0403]],
-["Green coconut", "f", 0, [0.9346, 0.9342, 0.9289, 0.9093, 0.9545, 1.0197, 1.0522, 1.0792, 1.0635, 1.0675, 1.025, 1.0315]],
-["Plantain", "f", [245, "unit", "Aug. 2025", "2025-08-15"], [1.0519, 1.0397, 1.0107, 0.9564, 0.9018, 0.8667, 0.9273, 0.9971, 0.9775, 0.9887, 1.1125, 1.1697]],
-["Watermelon", "f", [700, "kg", "Aug. 2025", "2025-08-15"], [0.9839, 0.7952, 0.7448, 0.7781, 0.7959, 0.9832, 1.0754, 1.0542, 1.2199, 1.2124, 1.1201, 1.2368]],
-["Celery", "v", [1575, "head", "Aug. 2025", "2025-08-15"], [1.0028, 0.9634, 1.0737, 0.9823, 1.1898, 0.9487, 0.9333, 1.0218, 0.9814, 1.0197, 0.9695, 0.9136]],
-["Mature squash (ayote)", "v", [470, "kg", "Aug. 2025", "2025-08-15"], [1.0181, 1.0912, 1.0089, 1.007, 0.9548, 0.9433, 1.0802, 0.9898, 0.9116, 0.9833, 1.017, 0.9949]],
-["Tender squash (ayote)", "v", [470, "unit", "Aug. 2025", "2025-08-15"], [1.1955, 1.2292, 1.0863, 0.9403, 0.99, 0.938, 0.9347, 0.9401, 0.8231, 0.8161, 1.0049, 1.1017]],
-["Broccoli", "v", [1150, "kg", "Aug. 2025", "2025-08-15"], [1.1964, 1.3119, 1.111, 0.6995, 0.6299, 1.0877, 1.2475, 1.0286, 0.8143, 0.7428, 0.8702, 1.2601]],
-["Sweet potato", "v", [1155, "kg", "Aug. 2025", "2025-08-15"], [1.0723, 0.9803, 0.9125, 0.877, 0.8384, 0.8043, 0.9391, 1.0995, 1.1011, 1.0398, 1.1207, 1.215]],
-["Dry onion", "v", [885, "kg", "Sep. 2026", "2026-09-04"], [1.442, 1.1094, 0.9138, 0.7605, 0.7612, 0.9137, 1.1202, 1.0288, 0.7723, 0.8284, 1.0316, 1.318]],
-["Red onion", "v", 0, [1.2364, 1.0937, 0.9617, 0.8199, 0.7926, 0.9812, 1.1504, 1.1046, 0.9727, 0.8704, 0.9187, 1.0976]],
-["Scallion", "v", 0, [1.1042, 1.0241, 0.9562, 0.912, 0.8885, 0.8888, 0.9399, 0.9868, 0.985, 0.9897, 1.0728, 1.252]],
-["Chayote (criollo)", "v", [405, "unit", "Aug. 2025", "2025-08-15"], [0.7956, 1.0894, 1.0805, 0.9404, 1.1814, 1.1997, 1.1211, 1.203, 1.1545, 0.8638, 0.7028, 0.6678]],
-["Chayote (quelite)", "v", [155, "unit", "Aug. 2025", "2025-08-15"], [0.8968, 1.1104, 1.0958, 0.8708, 1.1054, 1.0788, 1.0225, 1.1875, 1.2431, 0.9508, 0.7299, 0.708]],
-["Sweet pepper", "v", [260, "unit", "Sep. 2026", "2026-09-04"], [1.0584, 1.0493, 0.9785, 1.0013, 0.8144, 0.8146, 1.0052, 1.0029, 0.9179, 0.996, 1.0405, 1.3211]],
-["Cauliflower", "v", [1590, "unit", "Sep. 2026", "2026-09-04"], [0.9765, 1.0978, 1.0891, 0.8622, 0.7457, 0.8285, 1.2225, 1.2822, 1.0204, 0.887, 0.899, 1.0891]],
-["Cilantro", "v", [105, "bunch", "Aug. 2025", "2025-08-15"], [0.7055, 0.913, 0.9113, 0.8868, 0.9635, 1.2784, 1.0258, 0.7821, 0.9123, 1.2307, 1.2571, 1.1336]],
-["Corn on the cob", "v", [180, "unit", "Aug. 2025", "2025-08-15"], [1.0782, 1.0271, 1.0164, 0.9824, 0.9409, 1.01, 1.0122, 1.0071, 1.0201, 0.9884, 0.9539, 0.9632]],
-["Spinach", "v", 0, [1.0633, 0.9537, 0.9216, 0.8657, 0.8699, 0.9078, 1.0326, 1.064, 1.008, 1.0112, 1.0946, 1.2077]],
-["Ginger", "v", 0, [0.927, 0.9174, 0.8968, 0.9645, 1.0051, 1.0394, 1.1432, 1.1179, 1.0444, 1.0503, 1.0399, 0.8879]],
-["Iceberg lettuce", "v", [295, "unit", "Aug. 2025", "2025-08-15"], [0.9964, 0.9629, 0.9418, 0.9362, 0.9287, 1.0504, 1.0678, 1.0043, 0.9544, 0.975, 1.0667, 1.1154]],
-["Ñampí (taro)", "v", [1125, "kg", "Aug. 2025", "2025-08-15"], [0.884, 0.9183, 0.9357, 1.0159, 1.1371, 1.2214, 1.1664, 1.1158, 0.9786, 0.9042, 0.8492, 0.8734]],
-["Yellow potato", "v", [660, "kg", "Sep. 2026", "2026-09-04"], [1.3051, 1.2398, 1.0526, 1.0409, 0.9356, 0.9404, 0.9564, 0.8179, 0.8232, 0.9101, 0.9219, 1.0561]],
-["White potato", "v", [680, "kg", "Sep. 2026", "2026-09-04"], [1.3134, 1.2302, 1.0297, 1.0067, 0.8722, 0.8995, 0.9162, 0.8521, 0.8681, 0.9638, 0.968, 1.0802]],
-["Cucumber", "v", [360, "kg", "Aug. 2025", "2025-08-15"], [1.1227, 1.0901, 1.1572, 0.988, 0.9037, 1.0847, 0.9276, 0.8638, 0.8332, 0.928, 1.0357, 1.0654]],
-["Beet", "v", [355, "unit", "Aug. 2025", "2025-08-15"], [1.1485, 1.1321, 1.0925, 0.9806, 0.8464, 0.8354, 0.8681, 0.9762, 0.9877, 0.957, 1.0278, 1.1478]],
-["Green cabbage", "v", [555, "kg", "Aug. 2025", "2025-08-15"], [1.1405, 1.316, 1.2572, 0.8428, 0.6696, 0.7383, 0.926, 1.107, 0.9662, 0.94, 0.9529, 1.1435]],
-["Red cabbage", "v", 0, [1.2261, 1.323, 1.2274, 0.9187, 0.7417, 0.7252, 0.8077, 1.0263, 1.103, 0.8938, 0.9124, 1.0947]],
-["Tiquisque (malanga)", "v", [2900, "kg", "Sep. 2026", "2026-09-04"], [0.9786, 0.8918, 0.8531, 0.8697, 0.9178, 0.9576, 0.999, 1.097, 1.1202, 1.1027, 1.1032, 1.1093]],
-["Tomato", "v", [1145, "kg", "Aug. 2025", "2025-08-15"], [1.2146, 1.0117, 0.9954, 0.9456, 0.771, 0.8921, 0.9551, 1.0528, 0.7422, 0.93, 1.1192, 1.3703]],
-["Green beans", "v", [1445, "kg", "Aug. 2025", "2025-08-15"], [1.1409, 1.1091, 1.1255, 0.8683, 0.9159, 1.0099, 0.7826, 0.9585, 0.9655, 0.9194, 0.9991, 1.2053]],
-["Cassava", "v", [935, "kg", "Aug. 2025", "2025-08-15"], [0.972, 0.9397, 0.9597, 1.0241, 1.0101, 1.0148, 1.0293, 0.9969, 0.981, 1.0344, 0.9891, 1.0489]],
-["Carrot", "v", [480, "kg", "Aug. 2025", "2025-08-15"], [0.9441, 0.9836, 1.0277, 0.9973, 0.8849, 0.9178, 1.1081, 1.2141, 0.98, 0.8543, 0.9745, 1.1136]],
+["Aguacate Hass (nacional)", "f", [2410, "kg", "set. 2026", "2026-09-04"], [0.9845, 1.0133, 1.077, 1.2168, 1.1988, 1.0448, 0.973, 0.9252, 0.9215, 0.9161, 0.915, 0.9202]],
+["Carambola", "f", 0, [0.9223, 0.999, 1.1206, 1.1741, 1.0548, 0.9571, 0.9446, 0.9385, 0.9864, 0.9761, 0.9837, 0.9428]],
+["Cas", "f", 0, [1.1048, 1.0575, 1.0248, 1.0138, 1.0085, 0.9983, 0.9578, 0.9361, 0.9361, 0.9528, 0.9546, 1.055]],
+["Fresa", "f", [2765, "kg", "set. 2026", "2026-09-04"], [1.0142, 0.9392, 0.9481, 0.9367, 0.9289, 1.0013, 1.0084, 0.9559, 0.8859, 1.0248, 1.1741, 1.1826]],
+["Guanábana", "f", 0, [0.9508, 0.9515, 0.9765, 0.9652, 0.9042, 0.8766, 0.94, 1.0688, 1.0561, 1.1014, 1.1182, 1.1019]],
+["Guayaba taiwanesa", "f", 0, [0.8603, 1.0429, 1.1205, 1.0939, 0.887, 0.931, 0.9596, 0.9308, 0.968, 1.0735, 1.0816, 1.0509]],
+["Limón mandarino", "f", [70, "unidad", "ago. 2025", "2025-08-15"], [0.7453, 1.0016, 1.5524, 1.796, 1.4999, 1.0903, 0.9171, 0.8146, 0.7106, 0.646, 0.6007, 0.6255]],
+["Limón mesino", "f", [10, "unidad", "ago. 2025", "2025-08-15"], [1.4666, 1.6225, 1.7736, 1.5458, 0.9948, 0.6896, 0.5563, 0.4909, 0.4535, 0.5383, 0.7676, 1.1006]],
+["Mango Tommy", "f", [1250, "kg", "set. 2026", "2026-09-04"], [1.4483, 1.1965, 0.5955, 0.4554, 0.4565, 0.4907, 0.5536, 0.8996, 1.2819, 1.597, 1.6418, 1.638]],
+["Maracuyá", "f", [1340, "kg", "ago. 2025", "2025-08-15"], [1.0452, 1.1165, 1.0228, 0.9657, 0.9625, 0.9602, 1.0108, 0.9945, 0.972, 0.9667, 0.9717, 1.0114]],
+["Melón", "f", [800, "kg", "set. 2026", "2026-09-04"], [0.8587, 0.8233, 0.8061, 0.7903, 0.8904, 1.0235, 1.0056, 0.9758, 1.0509, 1.3236, 1.256, 1.1957]],
+["Mora", "f", [2480, "kg", "ago. 2025", "2025-08-15"], [0.9279, 0.937, 0.9096, 0.916, 0.9604, 1.0271, 1.0704, 1.1022, 1.0898, 1.0497, 1.0197, 0.9902]],
+["Naranja", "f", [135, "unidad", "ago. 2025", "2025-08-15"], [0.9442, 0.9358, 0.9439, 0.9448, 0.9411, 0.9525, 1.0149, 1.0991, 1.086, 1.0781, 1.041, 1.0186]],
+["Papaya", "f", [695, "kg", "set. 2026", "2026-09-04"], [1.2925, 0.9922, 0.845, 0.8614, 0.9431, 0.8584, 0.9084, 1.046, 0.974, 0.9333, 1.0046, 1.3411]],
+["Piña", "f", [1410, "unidad", "ago. 2025", "2025-08-15"], [0.9874, 0.9741, 0.9508, 0.924, 0.9025, 0.975, 1.123, 1.1432, 1.0522, 0.9806, 0.9469, 1.0403]],
+["Pipa", "f", 0, [0.9346, 0.9342, 0.9289, 0.9093, 0.9545, 1.0197, 1.0522, 1.0792, 1.0635, 1.0675, 1.025, 1.0315]],
+["Plátano", "f", [245, "unidad", "ago. 2025", "2025-08-15"], [1.0519, 1.0397, 1.0107, 0.9564, 0.9018, 0.8667, 0.9273, 0.9971, 0.9775, 0.9887, 1.1125, 1.1697]],
+["Sandía", "f", [700, "kg", "ago. 2025", "2025-08-15"], [0.9839, 0.7952, 0.7448, 0.7781, 0.7959, 0.9832, 1.0754, 1.0542, 1.2199, 1.2124, 1.1201, 1.2368]],
+["Apio", "v", [1575, "cabeza", "ago. 2025", "2025-08-15"], [1.0028, 0.9634, 1.0737, 0.9823, 1.1898, 0.9487, 0.9333, 1.0218, 0.9814, 1.0197, 0.9695, 0.9136]],
+["Ayote sazón", "v", [470, "kg", "ago. 2025", "2025-08-15"], [1.0181, 1.0912, 1.0089, 1.007, 0.9548, 0.9433, 1.0802, 0.9898, 0.9116, 0.9833, 1.017, 0.9949]],
+["Ayote tierno", "v", [470, "unidad", "ago. 2025", "2025-08-15"], [1.1955, 1.2292, 1.0863, 0.9403, 0.99, 0.938, 0.9347, 0.9401, 0.8231, 0.8161, 1.0049, 1.1017]],
+["Brócoli", "v", [1150, "kg", "ago. 2025", "2025-08-15"], [1.1964, 1.3119, 1.111, 0.6995, 0.6299, 1.0877, 1.2475, 1.0286, 0.8143, 0.7428, 0.8702, 1.2601]],
+["Camote", "v", [1155, "kg", "ago. 2025", "2025-08-15"], [1.0723, 0.9803, 0.9125, 0.877, 0.8384, 0.8043, 0.9391, 1.0995, 1.1011, 1.0398, 1.1207, 1.215]],
+["Cebolla seca", "v", [885, "kg", "set. 2026", "2026-09-04"], [1.442, 1.1094, 0.9138, 0.7605, 0.7612, 0.9137, 1.1202, 1.0288, 0.7723, 0.8284, 1.0316, 1.318]],
+["Cebolla morada", "v", 0, [1.2364, 1.0937, 0.9617, 0.8199, 0.7926, 0.9812, 1.1504, 1.1046, 0.9727, 0.8704, 0.9187, 1.0976]],
+["Cebollino", "v", 0, [1.1042, 1.0241, 0.9562, 0.912, 0.8885, 0.8888, 0.9399, 0.9868, 0.985, 0.9897, 1.0728, 1.252]],
+["Chayote criollo", "v", [405, "unidad", "ago. 2025", "2025-08-15"], [0.7956, 1.0894, 1.0805, 0.9404, 1.1814, 1.1997, 1.1211, 1.203, 1.1545, 0.8638, 0.7028, 0.6678]],
+["Chayote quelite", "v", [155, "unidad", "ago. 2025", "2025-08-15"], [0.8968, 1.1104, 1.0958, 0.8708, 1.1054, 1.0788, 1.0225, 1.1875, 1.2431, 0.9508, 0.7299, 0.708]],
+["Chile dulce", "v", [260, "unidad", "set. 2026", "2026-09-04"], [1.0584, 1.0493, 0.9785, 1.0013, 0.8144, 0.8146, 1.0052, 1.0029, 0.9179, 0.996, 1.0405, 1.3211]],
+["Coliflor", "v", [1590, "unidad", "set. 2026", "2026-09-04"], [0.9765, 1.0978, 1.0891, 0.8622, 0.7457, 0.8285, 1.2225, 1.2822, 1.0204, 0.887, 0.899, 1.0891]],
+["Culantro", "v", [105, "rollo", "ago. 2025", "2025-08-15"], [0.7055, 0.913, 0.9113, 0.8868, 0.9635, 1.2784, 1.0258, 0.7821, 0.9123, 1.2307, 1.2571, 1.1336]],
+["Elote", "v", [180, "unidad", "ago. 2025", "2025-08-15"], [1.0782, 1.0271, 1.0164, 0.9824, 0.9409, 1.01, 1.0122, 1.0071, 1.0201, 0.9884, 0.9539, 0.9632]],
+["Espinaca", "v", 0, [1.0633, 0.9537, 0.9216, 0.8657, 0.8699, 0.9078, 1.0326, 1.064, 1.008, 1.0112, 1.0946, 1.2077]],
+["Jengibre", "v", 0, [0.927, 0.9174, 0.8968, 0.9645, 1.0051, 1.0394, 1.1432, 1.1179, 1.0444, 1.0503, 1.0399, 0.8879]],
+["Lechuga americana", "v", [295, "unidad", "ago. 2025", "2025-08-15"], [0.9964, 0.9629, 0.9418, 0.9362, 0.9287, 1.0504, 1.0678, 1.0043, 0.9544, 0.975, 1.0667, 1.1154]],
+["Ñampí", "v", [1125, "kg", "ago. 2025", "2025-08-15"], [0.884, 0.9183, 0.9357, 1.0159, 1.1371, 1.2214, 1.1664, 1.1158, 0.9786, 0.9042, 0.8492, 0.8734]],
+["Papa amarilla", "v", [660, "kg", "set. 2026", "2026-09-04"], [1.3051, 1.2398, 1.0526, 1.0409, 0.9356, 0.9404, 0.9564, 0.8179, 0.8232, 0.9101, 0.9219, 1.0561]],
+["Papa blanca", "v", [680, "kg", "set. 2026", "2026-09-04"], [1.3134, 1.2302, 1.0297, 1.0067, 0.8722, 0.8995, 0.9162, 0.8521, 0.8681, 0.9638, 0.968, 1.0802]],
+["Pepino", "v", [360, "kg", "ago. 2025", "2025-08-15"], [1.1227, 1.0901, 1.1572, 0.988, 0.9037, 1.0847, 0.9276, 0.8638, 0.8332, 0.928, 1.0357, 1.0654]],
+["Remolacha", "v", [355, "unidad", "ago. 2025", "2025-08-15"], [1.1485, 1.1321, 1.0925, 0.9806, 0.8464, 0.8354, 0.8681, 0.9762, 0.9877, 0.957, 1.0278, 1.1478]],
+["Repollo verde", "v", [555, "kg", "ago. 2025", "2025-08-15"], [1.1405, 1.316, 1.2572, 0.8428, 0.6696, 0.7383, 0.926, 1.107, 0.9662, 0.94, 0.9529, 1.1435]],
+["Repollo morado", "v", 0, [1.2261, 1.323, 1.2274, 0.9187, 0.7417, 0.7252, 0.8077, 1.0263, 1.103, 0.8938, 0.9124, 1.0947]],
+["Tiquisque", "v", [2900, "kg", "set. 2026", "2026-09-04"], [0.9786, 0.8918, 0.8531, 0.8697, 0.9178, 0.9576, 0.999, 1.097, 1.1202, 1.1027, 1.1032, 1.1093]],
+["Tomate", "v", [1145, "kg", "ago. 2025", "2025-08-15"], [1.2146, 1.0117, 0.9954, 0.9456, 0.771, 0.8921, 0.9551, 1.0528, 0.7422, 0.93, 1.1192, 1.3703]],
+["Vainica", "v", [1445, "kg", "ago. 2025", "2025-08-15"], [1.1409, 1.1091, 1.1255, 0.8683, 0.9159, 1.0099, 0.7826, 0.9585, 0.9655, 0.9194, 0.9991, 1.2053]],
+["Yuca", "v", [935, "kg", "ago. 2025", "2025-08-15"], [0.972, 0.9397, 0.9597, 1.0241, 1.0101, 1.0148, 1.0293, 0.9969, 0.981, 1.0344, 0.9891, 1.0489]],
+["Zanahoria", "v", [480, "kg", "ago. 2025", "2025-08-15"], [0.9441, 0.9836, 1.0277, 0.9973, 0.8849, 0.9178, 1.1081, 1.2141, 0.98, 0.8543, 0.9745, 1.1136]],
 ["Zucchini", "v", 0, [1.2591, 1.2819, 1.1256, 0.8235, 0.8403, 0.9518, 0.8798, 0.8534, 0.784, 0.8422, 1.0901, 1.2683]]];
 // CNP monthly feria price: product, month, price, previous month, same month a year before, unusual jump
 const RISE=[
-["Onion", "2026-07", 1049, 1041, 890, false],
-["Ginger", "2026-07", 1812, 1741, 1789, false],
-["Potato", "2026-07", 847, 771, 804, false],
-["Tiquisque (malanga)", "2026-07", 1892, 1513, 1217, false],
-["Tomato", "2026-07", 1388, 1217, 1128, false],
-["Cassava (waxed)", "2026-07", 804, 778, 813, false],
-["Cassava (unwaxed)", "2026-07", 726, 714, 712, false],
-["Carrot", "2026-07", 648, 655, 637, false]];
+["Cebolla", "2026-07", 1049, 1041, 890, false],
+["Jengibre", "2026-07", 1812, 1741, 1789, false],
+["Papa", "2026-07", 847, 771, 804, false],
+["Tiquisque", "2026-07", 1892, 1513, 1217, false],
+["Tomate", "2026-07", 1388, 1217, 1128, false],
+["Yuca (parafinada)", "2026-07", 804, 778, 813, false],
+["Yuca (sin parafina)", "2026-07", 726, 714, 712, false],
+["Zanahoria", "2026-07", 648, 655, 637, false]];
         const $ = (i) => document.getElementById(i),
           D = [
-            "Sunday",
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday",
+            "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado",
           ],
           M = [
-            "January",
-            "February",
-            "March",
-            "April",
-            "May",
-            "June",
-            "July",
-            "August",
-            "September",
-            "October",
-            "November",
-            "December",
+            "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "setiembre", "octubre", "noviembre", "diciembre",
           ];
         let day = -1,
           pinned = null,
@@ -896,14 +1066,31 @@ const RISE=[
           month = new Date().getMonth();
         const ALL = [-15, -10, 880, 850];
         const active = (m) => day < 0 || m[4].includes(day);
-        const CV = "Central Valley",
+        const CV = "Valle Central",
           VALLEY = [395, 285, 205, 150];
         const inside = (m, p) =>
           !p ||
           m[1] == p ||
           (p == CV && m[2] > 395 && m[2] < 600 && m[3] > 285 && m[3] < 435);
-        const n = (p) => MKT.filter((m) => inside(m, p) && active(m)).length;
-        const markets = (x) => x + (x == 1 ? " market" : " markets");
+        // search by name, canton or neighbourhood (accents ignored), and distance from the reader
+        const norm = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        let query = "",
+          here = null;
+        const matches = (m) => !query || norm(`${m[0]} ${m[6]} ${m[1]}`).includes(query);
+        const km = (m) => {
+          const r = Math.PI / 180,
+            a =
+              Math.sin(((m[8] - here[0]) * r) / 2) ** 2 +
+              Math.cos(here[0] * r) * Math.cos(m[8] * r) * Math.sin(((m[9] - here[1]) * r) / 2) ** 2;
+          return 2 * 6371 * Math.asin(Math.sqrt(a));
+        };
+        const money = (x) => "₡" + Math.round(x).toLocaleString("es-CR");
+        const days = (l) => {
+          const s = l.map((d) => D[d].toLowerCase()).join(" y ");
+          return s[0].toUpperCase() + s.slice(1);
+        };
+        const n = (p) => MKT.filter((m) => inside(m, p) && active(m) && matches(m)).length;
+        const markets = (x) => x + (x == 1 ? " feria" : " ferias");
         // a reference price older than this many months is not shown
         const MAX_AGE = 6,
           TODAY = new Date(),
@@ -911,7 +1098,7 @@ const RISE=[
             (TODAY.getFullYear() - +iso.slice(0, 4)) * 12 + TODAY.getMonth() + 1 - +iso.slice(5, 7);
         const price = (p) =>
           p[2] && age(p[2][3]) <= MAX_AGE
-            ? `₡${String(p[2][0]).replace(/\B(?=(\d{3})+$)/g, ",")} per ${p[2][1]} (CNP, ${p[2][2]})`
+            ? `${money(p[2][0])} por ${p[2][1]} (CNP, ${p[2][2]})`
             : "";
         // the map is drawn once; after that only classes and framing change
         $("svg").innerHTML =
@@ -957,18 +1144,18 @@ const RISE=[
           dots.forEach((c, i) => {
             c.classList.toggle(
               "off",
-              !active(MKT[i]) || !inside(MKT[i], pinned),
+              !active(MKT[i]) || !inside(MKT[i], pinned) || !matches(MKT[i]),
             );
             c.classList.toggle("sel", i == dot);
           });
           $("days").innerHTML = [-1, 2, 4, 5, 6, 0]
             .map(
               (d) =>
-                `<button id="d${d}" data-d="${d}" aria-pressed="${d == day}">${d < 0 ? "Any day" : D[d]}</button>`,
+                `<button id="d${d}" data-d="${d}" aria-pressed="${d == day}">${d < 0 ? "Cualquier día" : D[d]}</button>`,
             )
             .join("");
           $("provs").innerHTML = [
-            ["", "Whole country"],
+            ["", "Todo el país"],
             [CV, CV],
             ...LAB.map((l) => [l[0], l[0]]),
           ]
@@ -977,21 +1164,23 @@ const RISE=[
                 `<button id="p${i}" data-p="${k}" aria-pressed="${k == (pinned || "")}">${t}<span class="cnt" aria-label="${markets(n(k))}">${n(k)}</span></button>`,
             )
             .join("");
-          $("ttl").textContent = p || "Whole country";
+          $("ttl").textContent = p || "Todo el país";
           $("sub").textContent =
             markets(n(p)) +
-            (day < 0 ? "" : " on " + D[day]) +
+            (day < 0 ? "" : " el " + D[day].toLowerCase()) +
+            (query ? ` que ${n(p) == 1 ? "coincide" : "coinciden"} con “${$("q").value.trim()}”` : "") +
+            (here ? ", de la más cercana a la más lejana" : "") +
             (pinned
               ? ""
               : p
-                ? ". Click to zoom in."
-                : ". Tap a province to zoom in, or a market in the list.");
+                ? ". Haga clic para acercarse."
+                : ". Toque una provincia para acercarse, o una feria de la lista.");
           $("list").innerHTML = MKT.map((m, i) => [m, i])
-            .filter(([m]) => inside(m, p) && active(m))
-            .sort((a, b) => a[0][0].localeCompare(b[0][0], "es"))
+            .filter(([m]) => inside(m, p) && active(m) && matches(m))
+            .sort((a, b) => (here ? km(a[0]) - km(b[0]) : a[0][0].localeCompare(b[0][0], "es")))
             .map(
               ([m, i]) =>
-                `<li id="m${i}" data-i="${i}" tabindex="0" class="${i == dot ? "sel" : ""}"><b>${m[0]}</b><span>${m[4].map((d) => D[d]).join(" and ")}. ${(m[5] || "Hours to be confirmed").replace(/\.$/, "")}. ${m[6]}</span><small>${p ? "" : m[1] + ". "}Source: ${m[7]}</small></li>`,
+                `<li id="m${i}" data-i="${i}" tabindex="0" class="${i == dot ? "sel" : ""}"><b>${m[0]}</b>${here ? ` <span class="km">· a ${Math.round(km(m))} km</span>` : ""}<span>${days(m[4])}. ${(m[5] || "Horario por confirmar").replace(/\.$/, "")}.${m[6] ? " " + m[6] : ""}</span><small>${p ? "" : m[1] + ". "}Fuente: ${m[7]}</small></li>`,
             )
             .join("");
         }
@@ -1023,8 +1212,8 @@ const RISE=[
           if (e.pointerType == "touch" || !t.p) return (tip.hidden = true);
           const r = e.currentTarget.parentNode.getBoundingClientRect();
           tip.innerHTML = t.i
-            ? `${MKT[t.i][0]}<small>${MKT[t.i][4].map((d) => D[d]).join(", ")}</small>`
-            : `${t.p}<small>${markets(n(t.p))}${t.p == pinned ? "" : " · click to zoom in"}</small>`;
+            ? `${MKT[t.i][0]}<small>${days(MKT[t.i][4])}</small>`
+            : `${t.p}<small>${markets(n(t.p))}${t.p == pinned ? "" : " · clic para acercarse"}</small>`;
           tip.style.left = e.clientX - r.left + "px";
           tip.style.top = e.clientY - r.top + "px";
           tip.hidden = false;
@@ -1087,17 +1276,17 @@ const RISE=[
           }
         };
         function season() {
-          $("tmonth").textContent = "What to buy in " + M[month];
+          $("tmonth").textContent = "Qué comprar en " + M[month];
           $("months").innerHTML = M.map(
             (m, i) =>
-              `<button id="mo${i}" data-m="${i}" aria-pressed="${i == month}">${m.slice(0, 3)}</button>`,
+              `<button id="mo${i}" data-m="${i}" aria-pressed="${i == month}">${m[0].toUpperCase() + m.slice(1, 3)}</button>`,
           ).join("");
           const o = PRD.map((p) => [
             p,
             Math.round((p[3][month] - 1) * 100),
           ]).sort((a, b) => a[1] - b[1]);
           const row = ([p, x]) =>
-            `<div class="r"><b>${p[0]}</b><em>usually ${Math.abs(x)}% ${x < 0 ? "cheaper" : "pricier"}</em>${price(p) ? `<small>Reference price: ${price(p)}</small>` : ""}</div>`;
+            `<div class="r"><b>${p[0]}</b><em>suele estar ${Math.abs(x)}% más ${x < 0 ? "barato" : "caro"}</em>${price(p) ? `<small>Precio de referencia: ${price(p)}</small>` : ""}</div>`;
           $("yes").innerHTML = o
             .filter((x) => x[1] < 0)
             .slice(0, 8)
@@ -1122,8 +1311,8 @@ const RISE=[
         const usual = (x) => {
           const d = Math.round((x - 1) * 100);
           return d == 0
-            ? "about its typical price"
-            : `usually ${Math.abs(d)}% ${d < 0 ? "cheaper" : "pricier"} than typical`;
+            ? "cerca de su precio normal"
+            : `suele estar ${Math.abs(d)}% más ${d < 0 ? "barato" : "caro"} que lo normal`;
         };
         let bars = null;
         const showBar = (d) => {
@@ -1131,7 +1320,7 @@ const RISE=[
           if (!d || !tip) return tip && (tip.hidden = true);
           const i = +d.dataset.i,
             x = bars.v[i];
-          tip.innerHTML = `${M[i]}<small>${usual(x)}</small>${i == bars.k ? "<em>Best month</em>" : i == bars.c ? "<em>Priciest month</em>" : ""}`;
+          tip.innerHTML = `${M[i]}<small>${usual(x)}</small>${i == bars.k ? "<em>Mejor mes</em>" : i == bars.c ? "<em>Mes más caro</em>" : ""}`;
           tip.hidden = false;
           // centered on the bar, but never past the chart's edges
           const box = $("bars").clientWidth,
@@ -1152,21 +1341,21 @@ const RISE=[
             k = v.indexOf(lo),
             c = v.indexOf(hi);
           $("res").innerHTML =
-            `Its best month is <b>${M[k]}</b> (${Math.round((1 - lo) * 100)}% below typical) and the priciest is ${M[c]} (${Math.round((hi - 1) * 100)}% above). ${price(p) ? "Suggested price: " + price(p) + "." : "No current reference price."}`;
+            `Su mejor mes es <b>${M[k]}</b> (${Math.round((1 - lo) * 100)}% por debajo de lo normal) y el más caro es ${M[c]} (${Math.round((hi - 1) * 100)}% por encima). ${price(p) ? "Precio sugerido: " + price(p) + "." : "Sin precio de referencia actual."}`;
           $("bars").innerHTML =
             v
               .map(
                 (x, i) =>
-                  `<div class="${i == k ? "min" : ""}" data-i="${i}" tabindex="0" aria-label="${M[i]}: ${usual(x)}"><i style="height:${(x / hi) * 100}%"></i>${M[i].slice(0, 3)}</div>`,
+                  `<div class="${i == k ? "min" : ""}" data-i="${i}" tabindex="0" aria-label="${M[i]}: ${usual(x)}"><i style="height:${(x / hi) * 100}%"></i>${M[i][0].toUpperCase() + M[i].slice(1, 3)}</div>`,
               )
               .join("") + `<div id="btip" class="tip" hidden></div>`;
           bars = { v, k, c };
         }
         function fill(kind) {
-          const cur = $("sel").value || PRD.findIndex((p) => p[0] == "Carrot"),
+          const cur = $("sel").value || PRD.findIndex((p) => p[0] == "Zanahoria"),
             o = PRD.map((p, i) => [p[0], i, p[1]])
               .filter((x) => !kind || x[2] == kind)
-              .sort((a, b) => a[0].localeCompare(b[0], "en"));
+              .sort((a, b) => a[0].localeCompare(b[0], "es"));
           $("sel").innerHTML = o
             .map(([t, i]) => `<option value="${i}"${i == cur ? " selected" : ""}>${t}</option>`)
             .join("");
@@ -1183,18 +1372,111 @@ const RISE=[
         };
         $("sel").onchange = product;
         const pct = (a, b) => {
-          if (!b) return "<small>No data</small>";
+          if (!b) return "<small>Sin dato</small>";
           const x = Math.round((a / b - 1) * 100);
           return x == 0
-            ? "Same"
+            ? "Igual"
             : `<span class="${x > 0 ? "up" : "down"}">${x > 0 ? "▲ +" : "▼ "}${x}%</span>`;
         };
-        const money = (x) => "₡" + String(x).replace(/\B(?=(\d{3})+$)/g, ",");
+        const monthName = (m) => `${M[+m.slice(5) - 1]} ${m.slice(0, 4)}`;
         $("rows").innerHTML = RISE.map(([n, m, x, prev, ago, jump]) =>
           age(m) > MAX_AGE
-            ? `<tr><td>${n}</td><td colspan="4"><small>No current reference prices</small></td></tr>`
-            : `<tr><td>${n}</td><td class="n">${money(x)}/kg</td><td>${M[+m.slice(5) - 1]} ${m.slice(0, 4)}</td><td class="n">${pct(x, prev)}${jump ? " <small>(unusual change)</small>" : ""}</td><td class="n">${pct(x, ago)}</td></tr>`,
+            ? `<tr><td>${n}</td><td colspan="4"><small>No hay precios de referencia actuales</small></td></tr>`
+            : `<tr><td>${n}</td><td class="n">${money(x)}/kg</td><td>${monthName(m)}</td><td class="n">${pct(x, prev)}${jump ? " <small>(cambio inusual)</small>" : ""}</td><td class="n">${pct(x, ago)}</td></tr>`,
         ).join("");
+        // WhatsApp: the text goes in the link; nothing is sent until the reader chooses to
+        const wa = (text) =>
+          "https://wa.me/?text=" +
+          encodeURIComponent(text + (location.protocol.startsWith("http") ? "\n" + location.href : ""));
+        const CUR = RISE.filter((r) => age(r[1]) <= MAX_AGE);
+        const change = (a, b) => (b ? ` (${a >= b ? "+" : ""}${Math.round((a / b - 1) * 100)}% vs. mes anterior)` : "");
+        $("sharep").hidden = !CUR.length;
+        if (CUR.length)
+          $("sharep").href = wa(
+            `Precios en ferias según el CNP (${monthName(CUR[0][1])}):\n` +
+              CUR.map(([n, m, x, prev]) => `${n}: ${money(x)}/kg${change(x, prev)}`).join("\n"),
+          );
+        // calculator: choose a product key, then −½ / +½ / +1 / C / AC
+        const qty = CUR.map(() => 0),
+          kg = (x) => x.toLocaleString("es-CR") + " kg";
+        let chosen = -1;
+        function basket() {
+          let total = 0;
+          const lines = [], tape = [];
+          CUR.forEach(([n, , x], i) => {
+            const k = qty[i], sub = Math.round(k * x), key = $("c" + i);
+            key.classList.toggle("has", k > 0);
+            key.classList.toggle("sel", i == chosen);
+            key.setAttribute("aria-pressed", i == chosen);
+            key.querySelector("i")?.remove();
+            if (k) {
+              key.insertAdjacentHTML("beforeend", `<i>${kg(k)}</i>`);
+              total += sub;
+              lines.push(`${n}: ${kg(k)} × ${money(x)} = ${money(sub)}`);
+              tape.push(`<li><span>${n} ${kg(k)}</span><span>${money(sub)}</span></li>`);
+            }
+          });
+          $("ctape").innerHTML = tape.join("");
+          $("csel").textContent =
+            chosen < 0
+              ? lines.length ? "" : "Elija un producto"
+              : `▸ ${CUR[chosen][0]}: ${kg(qty[chosen])} × ${money(CUR[chosen][2])}`;
+          $("ctotal").textContent = money(total);
+          const share = $("sharec");
+          share.setAttribute("aria-disabled", !lines.length);
+          if (lines.length)
+            share.href = wa(
+              `Mi lista para la feria (precios CNP de ${monthName(CUR[0][1])}):\n${lines.join("\n")}\nTotal aproximado: ${money(total)}`,
+            );
+          else share.removeAttribute("href");
+        }
+        $("cgrid").innerHTML = CUR.length
+          ? CUR.map(
+              ([n, m, x], i) =>
+                `<button type="button" id="c${i}" data-i="${i}" aria-pressed="false">${n}<small>${money(x)}/kg</small></button>`,
+            ).join("")
+          : `<p><small>No hay precios de referencia actuales.</small></p>`;
+        $("cgrid").onclick = (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          chosen = +b.dataset.i;
+          if (!qty[chosen]) qty[chosen] = 1;
+          basket();
+        };
+        document.querySelector(".keys.ops").onclick = (e) => {
+          const op = e.target.closest("button")?.dataset.op;
+          if (!op) return;
+          if (op == "ac") {
+            qty.fill(0);
+            chosen = -1;
+          } else if (chosen >= 0) {
+            if (op == "c") qty[chosen] = 0;
+            else qty[chosen] = Math.max(0, Math.min(50, qty[chosen] + +op));
+            if (!qty[chosen]) chosen = -1;
+          }
+          basket();
+        };
+        if (CUR.length) basket();
+        // search and "near me"
+        $("q").oninput = () => {
+          query = norm($("q").value.trim());
+          dot = -1;
+          paint();
+        };
+        $("near").onclick = () => {
+          const msg = $("nearmsg");
+          if (!navigator.geolocation) return (msg.textContent = "Este navegador no permite ubicarle.");
+          msg.textContent = "Buscando su ubicación…";
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              here = [pos.coords.latitude, pos.coords.longitude];
+              msg.textContent = "Distancia aproximada al centro de cada pueblo. Su ubicación no sale de este navegador.";
+              pin(null);
+            },
+            () => (msg.textContent = "No se pudo obtener su ubicación."),
+            { timeout: 10000, maximumAge: 600000 },
+          );
+        };
         frame();
         paint();
         season();
@@ -1227,7 +1509,7 @@ const RISE=[
           svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
           let side = 1, x = W - g, y = 0, d = `M${x} ${y}`;
           const cross = [],
-            STOPS = { season: "In season", rise: "Prices", prod: "Best month", foot: "Sources" };
+            STOPS = { season: "Temporada", rise: "Precios", prod: "Mejor mes", foot: "Fuentes" };
           const down = (to) => {
             // gentle wiggle on the way down
             const steps = Math.max(1, Math.round((to - y) / 160)),
@@ -1261,7 +1543,7 @@ const RISE=[
                 ([cx, cy, label], i) =>
                   `<g class="pin" data-y="${cy}"><path transform="translate(${cx} ${cy})" d="M0 0 C-4 -10 -14 -16 -14 -27 A14 14 0 1 1 14 -27 C14 -16 4 -10 0 0 Z" fill="#f7884a" stroke="#283c21" stroke-width="3"/><circle cx="${cx}" cy="${cy - 27}" r="5.5" fill="#f7e3c4"/>` +
                   (label
-                    ? `<rect x="${cx + 20}" y="${cy - 52}" width="${label.length * 8.4 + 52}" height="28" rx="14" fill="#f7e3c4" stroke="#283c21" stroke-width="2"/><text class="stop" x="${cx + 34}" y="${cy - 33}">Stop ${i + 1} · ${label}</text>`
+                    ? `<rect x="${cx + 20}" y="${cy - 52}" width="${label.length * 8.4 + 52}" height="28" rx="14" fill="#f7e3c4" stroke="#283c21" stroke-width="2"/><text class="stop" x="${cx + 34}" y="${cy - 33}">Parada ${i + 1} · ${label}</text>`
                     : "") +
                   `</g>`,
               )

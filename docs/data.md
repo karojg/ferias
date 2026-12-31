@@ -9,7 +9,7 @@
 - It is an index, not colones. 1 is read as the typical level; the PDF does not define the scale.
 - Extracted from the PDF with help from a model. 12 products were cross-checked in a second reading; the rest still need checking against the PDF.
 - It does not include every product or variety in the calendar.
-- Product names were translated to English; the PDF uses the Spanish names.
+- Product names were translated to English in `season_2026.csv`; the page shows Spanish names from `data/product_names.csv`, translated back by us. Still to check against the PDF's exact names.
 
 **Prices.** CNP suggested lists for August 15–17, 2025 and September 4–6, 2026, taken from news media.
 - They are two separate dates, not a historical average.
@@ -34,4 +34,8 @@
 - Meanwhile: always cite the source and date, link to the original file, download politely (once a month, identifying User-Agent), and ask CNP to confirm reuse and the unit.
 - La Teja and other news media: used only to locate data, never republished.
 
-**Display names.** "Did it go up?" uses English names for the CNP products (Cebolla = Onion, Yuca parafinada = waxed cassava, etc.); the mapping is in `scripts/build.py`.
+**Market hours (searched 2026-12-30).** No official list with hours found (Junta Nacional de Ferias, CNP, municipalities). Only travel guides, which contradict each other (e.g. Zapote: Saturday 5 a.m.–1 p.m. in one guide, Sunday in another). Not added. According to [The Tico Times (June 2026)](https://ticotimes.net/2026/06/17/farmers-markets-the-best-place-to-buy-local), deferia.cr no longer works and recommends asking each municipality. Zapote is not in `markets.csv`.
+
+**Language.** `markets.csv` hours, addresses and source labels are now in Spanish (2026-12-30).
+
+**Display names.** "¿Subió?" uses the CNP product names as they come (Cebolla, Yuca parafinada…).
