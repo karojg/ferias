@@ -81,3 +81,45 @@ Task: "What's cheap and in season this month, on my phone?"
 | 5 | Budget calculator for products with a current feria price | Done |
 | 6 | Share prices and the shopping list by WhatsApp | Done |
 | 7 | Note that the CNP file does not state the region | Done |
+
+## Round 2 (2026-12-30): `docs/user-test.md` script with the dummies
+
+Simulated again, not validation. Each task was checked against the real page in headless Chrome (search results, totals). How the personas react is a guess based on `docs/proto-personas.md`.
+
+| Task | P1 Zapote, 68 | P2 Heredia, 27 | P3 Paraíso, 41 | P4 Liberia, 52 | P5 San Pedro, 21 |
+|---|---|---|---|---|---|
+| T1 feria near home on Saturday | ❌ "zapote" → 0 results, empty list with no message | ⚠️ 6 results, but "Heredia, centro" is Friday/Saturday with no hours | ✅ "Paraíso" (Saturday) | ✅ Liberia, Thursday 5 a.m.–6 p.m. (but not Saturday) | ❌ "san pedro" → 0 results; Vargas Araya (Montes de Oca) is in San Pedro but the search doesn't know that |
+| T2 what to buy this month | ✅ | ✅ | ✅ | ⚠️ "% cheaper" is about Cenada wholesale; P4 buys wholesale, so useful | ✅ |
+| T3 did tomato go up | ⚠️ finds +14%, but asks why the month says "julio" in December | ✅ | ✅ | ✅ | ✅ |
+| T4 2 kg papa + 1 kg cebolla | ⚠️ taps Papa twice expecting 2 kg; the second tap does nothing | ✅ ₡2 743 | ✅ ₡2 743 | ⚠️ buys 20 kg: 19 taps on +1 | ✅ |
+| T5 WhatsApp | ✅ | ✅ | ✅ | ✅ | ✅ |
+| T6 best month for carrot | ✅ but too easy: Zanahoria is already selected by default | ✅ | ✅ | ✅ | ✅ |
+
+### Findings
+
+1. **Search finds nothing for neighbourhood names that aren't in the data** (Zapote, San Pedro), and an empty result shows a blank list. Checked: 0 results for both.
+2. **Tapping a product key again does nothing.** Calculators add on each tap; P1 expects 2 taps = 2 kg.
+3. **No quick way to enter large amounts** (P4).
+4. **Saturday shows 33 ferias, only 5 with hours.** Known; no official source (see `docs/data.md`).
+5. **"julio 2026" in December raises doubts.** The page doesn't say near the table why prices are 5 months old.
+6. **Script bug:** T6 asks about the product that is selected by default, so it tests nothing.
+7. **Not verified on a real phone:** headless Chrome won't go below 500 px wide. At 500 px nothing overflows and the market list is capped at 60% of the screen (454 of 757 px).
+
+### Proposed changes
+
+- Empty search: say "No encontramos ferias con «…»" and offer "Cerca de mí" and "ver todas".
+- Search also matches districts/neighbourhoods: add an `area` column to `markets.csv` (e.g. Vargas Araya → San Pedro). Each value needs a source.
+- Calculator: each tap on a product key adds 1 kg.
+- Calculator: allow typing the kilos on the display, or add a +5 key.
+- Under the "¿Subió?" table: "El CNP publica estos precios con unos meses de atraso."
+- Script: change T6 to another product (e.g. aguacate) and choose the default product so it isn't the answer.
+
+### Changes made (2026-12-30)
+
+| Change | Status |
+|---|---|
+| Empty search says so and offers "Ver las más cercanas" and "Ver todas" | Done |
+| Search by district and canton (official IGN boundaries, `scripts/add_areas.py`); "san pedro" now finds Vargas Araya | Done. Barrios such as Zapote still find nothing |
+| Each tap on a product key adds 1 kg; new +5 key | Done |
+| Note under "¿Subió?" on why the latest month is months old | Done |
+| T6 in the script now asks about aguacate | Done |

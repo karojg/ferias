@@ -57,7 +57,7 @@ def provinces():
 
 markets = [[m["name"], m["province"], *point(float(m["lon_approx"]), float(m["lat_approx"])),
             [DAYS.index(d) for d in m["days"].split("|")], m["hours"], m["address"], m["source"],
-            float(m["lat_approx"]), float(m["lon_approx"])]
+            float(m["lat_approx"]), float(m["lon_approx"]), m["canton"], m["district"]]
            for m in rows("markets.csv")]
 prices = {p["product"]: [int(p["price_colones"]), UNITS[p["unit"]],
                          f'{MESES[int(p["from"][5:7]) - 1]} {p["from"][:4]}', p["from"]]
@@ -92,7 +92,7 @@ def lines(xs):
 
 
 data = (f"const PROV=[\n{lines(provinces())}];\nconst LAB={json.dumps(labels, ensure_ascii=False)};\n"
-        f"// name, province, x, y, days (0=sunday), hours, address, source, lat, lon\nconst MKT=[\n{lines(markets)}];\n"
+        f"// name, province, x, y, days (0=sunday), hours, address, source, lat, lon, canton, district\nconst MKT=[\n{lines(markets)}];\n"
         f"// product, type, [price, unit, date label, iso date], index jan..dec\nconst PRD=[\n{lines(products)}];\n"
         f"// CNP monthly feria price: product, month, price, previous month, same month a year before, unusual jump\n"
         f"const RISE=[\n{lines(rises())}];")

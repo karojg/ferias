@@ -333,6 +333,27 @@
         font-size: 14px;
         opacity: 0.9;
       }
+      #list li.empty {
+        cursor: default;
+      }
+      #list .acts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      #list .acts button {
+        border: 2px solid var(--cream);
+        border-radius: 999px;
+        background: var(--cream);
+        color: var(--kale);
+        padding: 0 14px;
+        min-height: 40px;
+      }
+      #list .acts button + button {
+        background: none;
+        color: var(--cream);
+      }
       #list .km {
         display: inline;
         font-weight: 700;
@@ -747,7 +768,7 @@
         grid-template-columns: repeat(4, 1fr);
       }
       .keys.ops {
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(6, 1fr);
       }
       .keys button,
       .keys .eq {
@@ -864,9 +885,10 @@
             <tbody id="rows"></tbody>
           </table>
         </div>
+        <p class="lag">El CNP publica estos precios con unos meses de atraso: en diciembre, el último mes disponible puede ser julio. Un precio de más de 6 meses no se muestra.</p>
         <p><a id="sharep" class="share" target="_blank" rel="noopener">Compartir precios por WhatsApp</a></p>
         <h3 class="calc-t">Calcule su compra</h3>
-        <p>Toque un producto y use las teclas para cambiar los kilos. Solo aparecen productos con un precio de feria actual.</p>
+        <p>Cada toque en un producto suma 1 kg; ajuste el producto marcado con las teclas. Solo aparecen productos con un precio de feria actual.</p>
         <div class="calc" role="group" aria-label="Calculadora de compra">
           <div class="screen" aria-live="polite">
             <ol id="ctape"></ol>
@@ -878,6 +900,7 @@
             <button type="button" data-op="-0.5" aria-label="Quitar medio kilo">−½</button>
             <button type="button" data-op="0.5" aria-label="Agregar medio kilo">+½</button>
             <button type="button" data-op="1" aria-label="Agregar un kilo">+1</button>
+            <button type="button" data-op="5" aria-label="Agregar cinco kilos">+5</button>
             <button type="button" data-op="c" class="warn" aria-label="Borrar el producto elegido">C</button>
             <button type="button" data-op="ac" class="warn" aria-label="Vaciar la canasta">AC</button>
             <a id="sharec" class="eq" target="_blank" rel="noopener" aria-disabled="true">= WhatsApp</a>
@@ -953,7 +976,7 @@
         const norm = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
         let query = "",
           here = null;
-        const matches = (m) => !query || norm(`${m[0]} ${m[6]} ${m[1]}`).includes(query);
+        const matches = (m) => !query || norm(`${m[0]} ${m[6]} ${m[1]} ${m[10]} ${m[11]}`).includes(query);
         const km = (m) => {
           const r = Math.PI / 180,
             a =
@@ -962,6 +985,13 @@
           return 2 * 6371 * Math.asin(Math.sqrt(a));
         };
         const money = (x) => "₡" + Math.round(x).toLocaleString("es-CR");
+        // "Distrito Catedral, San José" without repeating names (Liberia, Liberia)
+        const place = (m) =>
+          [m[11] == m[10] ? "" : `distrito ${m[11]}`, `cantón ${m[10]}`, m[1] == m[10] ? "" : m[1]]
+            .filter(Boolean)
+            .join(", ")
+            .replace(/^./, (c) => c.toUpperCase());
+        const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
         const days = (l) => {
           const s = l.map((d) => D[d].toLowerCase()).join(" y ");
           return s[0].toUpperCase() + s.slice(1);
@@ -1057,9 +1087,12 @@
             .sort((a, b) => (here ? km(a[0]) - km(b[0]) : a[0][0].localeCompare(b[0][0], "es")))
             .map(
               ([m, i]) =>
-                `<li id="m${i}" data-i="${i}" tabindex="0" class="${i == dot ? "sel" : ""}"><b>${m[0]}</b>${here ? ` <span class="km">· a ${Math.round(km(m))} km</span>` : ""}<span>${days(m[4])}. ${(m[5] || "Horario por confirmar").replace(/\.$/, "")}.${m[6] ? " " + m[6] : ""}</span><small>${p ? "" : m[1] + ". "}Fuente: ${m[7]}</small></li>`,
+                `<li id="m${i}" data-i="${i}" tabindex="0" class="${i == dot ? "sel" : ""}"><b>${m[0]}</b>${here ? ` <span class="km">· a ${Math.round(km(m))} km</span>` : ""}<span>${days(m[4])}. ${(m[5] || "Horario por confirmar").replace(/\.$/, "")}.${m[6] ? " " + m[6] : ""}</span><small>${place(m)}. Fuente: ${m[7]}</small></li>`,
             )
             .join("");
+          if (!$("list").children.length && query)
+            $("list").innerHTML =
+              `<li class="empty"><b>No encontramos ferias con «${esc($("q").value.trim())}»</b><span>Puede que la feria no esté en el mapa todavía, o que esté en otro distrito.</span><span class="acts"><button type="button" data-act="near">📍 Ver las más cercanas</button><button type="button" data-act="all">Ver todas</button></span></li>`;
         }
         const pin = (p) => {
           pinned = p || null;
@@ -1108,18 +1141,18 @@
           $("m" + dot).focus();
         };
         $("list").onclick = (e) => {
-          const li = e.target.closest("li");
+          const li = e.target.closest("li[data-i]");
           if (li) pick(li);
         };
         $("list").onkeydown = (e) => {
-          const li = e.target.closest("li");
+          const li = e.target.closest("li[data-i]");
           if (li && (e.key == "Enter" || e.key == " ")) {
             e.preventDefault();
             pick(li);
           }
         };
         $("list").onpointerover = (e) => {
-          const li = e.target.closest("li");
+          const li = e.target.closest("li[data-i]");
           dots.forEach((c, i) => c.classList.toggle("hot", !!li && i == +li.dataset.i));
         };
         $("list").onpointerleave = () => dots.forEach((c) => c.classList.remove("hot"));
@@ -1317,7 +1350,7 @@
           const b = e.target.closest("button");
           if (!b) return;
           chosen = +b.dataset.i;
-          if (!qty[chosen]) qty[chosen] = 1;
+          qty[chosen] = Math.min(50, qty[chosen] + 1);
           basket();
         };
         document.querySelector(".keys.ops").onclick = (e) => {
@@ -1340,6 +1373,14 @@
           dot = -1;
           paint();
         };
+        $("list").addEventListener("click", (e) => {
+          const act = e.target.closest("[data-act]")?.dataset.act;
+          if (!act) return;
+          $("q").value = "";
+          query = "";
+          if (act == "near") $("near").click();
+          else paint();
+        });
         $("near").onclick = () => {
           const msg = $("nearmsg");
           if (!navigator.geolocation) return (msg.textContent = "Este navegador no permite ubicarle.");

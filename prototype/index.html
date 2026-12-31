@@ -333,6 +333,27 @@
         font-size: 14px;
         opacity: 0.9;
       }
+      #list li.empty {
+        cursor: default;
+      }
+      #list .acts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      #list .acts button {
+        border: 2px solid var(--cream);
+        border-radius: 999px;
+        background: var(--cream);
+        color: var(--kale);
+        padding: 0 14px;
+        min-height: 40px;
+      }
+      #list .acts button + button {
+        background: none;
+        color: var(--cream);
+      }
       #list .km {
         display: inline;
         font-weight: 700;
@@ -747,7 +768,7 @@
         grid-template-columns: repeat(4, 1fr);
       }
       .keys.ops {
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(6, 1fr);
       }
       .keys button,
       .keys .eq {
@@ -864,9 +885,10 @@
             <tbody id="rows"></tbody>
           </table>
         </div>
+        <p class="lag">El CNP publica estos precios con unos meses de atraso: en diciembre, el último mes disponible puede ser julio. Un precio de más de 6 meses no se muestra.</p>
         <p><a id="sharep" class="share" target="_blank" rel="noopener">Compartir precios por WhatsApp</a></p>
         <h3 class="calc-t">Calcule su compra</h3>
-        <p>Toque un producto y use las teclas para cambiar los kilos. Solo aparecen productos con un precio de feria actual.</p>
+        <p>Cada toque en un producto suma 1 kg; ajuste el producto marcado con las teclas. Solo aparecen productos con un precio de feria actual.</p>
         <div class="calc" role="group" aria-label="Calculadora de compra">
           <div class="screen" aria-live="polite">
             <ol id="ctape"></ol>
@@ -878,6 +900,7 @@
             <button type="button" data-op="-0.5" aria-label="Quitar medio kilo">−½</button>
             <button type="button" data-op="0.5" aria-label="Agregar medio kilo">+½</button>
             <button type="button" data-op="1" aria-label="Agregar un kilo">+1</button>
+            <button type="button" data-op="5" aria-label="Agregar cinco kilos">+5</button>
             <button type="button" data-op="c" class="warn" aria-label="Borrar el producto elegido">C</button>
             <button type="button" data-op="ac" class="warn" aria-label="Vaciar la canasta">AC</button>
             <a id="sharec" class="eq" target="_blank" rel="noopener" aria-disabled="true">= WhatsApp</a>
@@ -937,61 +960,61 @@
 ["San José", "M484 334.9L486.5 334.5L493 332.4L497.8 329.5L502.4 316.3L502.1 314.4L498.2 310.3L497.7 304.3L497.1 302.3L493.9 298.8L488.2 290.4L487.3 288.4L487.1 287.1L488.4 286.7L499.2 285.8L504 284.8L509.4 284.4L510.6 283.9L512.1 282.4L516.9 276.2L526 275.3L523.8 277.5L522.2 279.7L518.8 290.9L522.8 303.8L525.9 306.9L529.6 309.3L535.5 316.3L536.1 318.5L536.6 325L537.7 330.5L537.2 332.5L535.5 334.4L531.1 335.2L528 338.6L526.3 339.1L525 338.5L522.8 338.2L516.3 338.3L504.7 342.4L498.2 353.2L497.8 355.3L504.1 358.3L497 369.8L495.1 371.8L492.1 373.9L487.8 377.8L485.4 382.2L485.3 384.7L485.6 385.4L486.5 386.1L487.9 386.1L492.9 384.4L496.5 384.8L505.6 382.8L507.6 383.1L509.1 387.9L510.7 391L515.5 392.5L516.8 393.7L517.1 394.8L519.3 398.5L524.7 405.6L526 406.8L529.7 408.1L534.8 410.6L536 410.9L538.9 409.8L541.9 410.4L543 411.4L544.9 414.5L548.2 421.8L550.3 424.7L551 425.3L557.1 426.7L563 426.1L566.4 430.5L567.6 431.2L571.4 432.5L573.1 433.8L574.7 440.4L575.1 440.8L581 438.5L584.7 438.8L586.7 438.3L588.2 437.2L590.7 433.4L593.7 432.5L599.9 439.1L602.1 440.9L605.1 442.3L631 458.1L639.2 480.7L641.3 483.6L645.2 486.6L639.8 492.3L638.4 494.5L636.2 502L628.9 510.6L627.9 512.5L625.4 525.1L625.5 525.8L626.3 526.6L628.5 527L630.3 528.5L632.8 528.6L633.3 528.9L634.1 530.6L634.7 533L634.9 536L632.1 542.3L632.7 549.1L632.2 551.3L629 553.7L626.3 557.5L625.4 558.3L624.2 558.5L622.8 558.1L621.7 557.5L619.2 555L618.6 554.7L617.1 554.7L612.3 555.2L611.7 554.9L589.4 540.3L587 537.4L584.7 529.1L583.8 527.6L578.2 520.7L574.8 517.4L571.7 516L568.9 516.2L567.2 517.1L564.2 521L562.9 521.3L561 520.8L548.8 515.2L547.1 513.7L545.5 511.6L544.3 509.2L542.8 504.2L542.3 499.9L542.6 497.4L540.1 493.7L532.2 485.6L530.9 480.1L528.7 475.9L527.2 474.5L526.5 474.4L523.8 474.9L522.1 476.7L518.3 475.5L502.2 464.6L496.6 459.1L492.6 451.4L487.2 448.9L486.3 447.4L487.4 445L487.6 442.4L487.1 439.3L486.1 437L484.2 436.2L482 435.9L478.8 435.9L476.5 436.3L475.4 436.1L473.5 435.4L470.8 432.7L470.3 431L470.9 427.3L470.9 425.1L470.4 423.2L468.9 421.4L466.1 420.9L455.1 421.9L451.4 421.6L448.2 420.2L439.4 420.4L436.8 420L434.7 417.5L432.5 415.6L428.9 415.3L418.3 415.9L411.9 417.1L409 417L407 417.7L407.8 423.3L407.7 424.8L406.9 426.2L402.6 430L400.7 433.5L399.3 434.4L397.3 434.3L394.6 431.8L393.3 431.5L388.7 432.5L387.1 432.4L385.3 431.7L377.7 433L375.2 432.7L372.7 430.5L371.1 428.4L369.4 424.2L367.6 415.3L361.5 404.2L361.6 398.6L359.1 389.3L359.1 387.9L359.6 386.8L360.7 386.1L362.8 385.7L368.3 385.9L369.6 385.5L370.6 384.5L371.3 381.5L371.2 380.1L371 379.1L369.8 376.8L368.4 374.8L366 372.7L361.9 370.7L364.1 368.9L365.9 368.8L366.3 368.4L367 365.5L371.6 359.8L371.6 358.4L372.3 357.5L378.2 354.1L381.1 351.2L381.6 350.3L383.6 349L391.2 345.7L402.2 344.8L408.2 343.6L412.9 345L424.2 347.1L428.6 346.5L445 341.9L451.9 339.6L455.5 335.7L459.8 334.9L467.5 338.6L476.5 334.5L484 334.9Z"],
 ["Cartago", "M526.3 339.1L528 338.6L531.1 335.2L535.5 334.4L537.2 332.5L537.7 330.5L536.6 325L536.1 318.5L535.5 316.3L529.6 309.3L525.9 306.9L522.8 303.8L518.8 290.9L549.7 304.9L599.4 328.4L605.9 330.7L641.4 331L667.5 331.6L672.4 332.6L668.8 338L666.8 342.1L666 346.5L666.4 352L669.2 360.9L669.9 365.4L668.2 369.7L650.3 392L648.3 395.1L642.8 409.2L628.6 426.4L625.1 433.4L624.3 441L625.3 446.5L626.8 449.9L628.6 452.1L630.2 455.4L631 458.1L605.1 442.3L602.1 440.9L599.9 439.1L593.7 432.5L590.7 433.4L588.2 437.2L586.7 438.3L584.7 438.8L581 438.5L579 439.1L575.6 440.8L575.1 440.8L574.7 440.4L573.4 434.4L572.5 433.2L571.4 432.5L567.6 431.2L566.4 430.5L563 426.1L557.1 426.7L551 425.3L549.5 423.8L548.2 421.8L544.9 414.5L543 411.4L541.9 410.4L538.9 409.8L536 410.9L534.8 410.6L529.7 408.1L526 406.8L524.7 405.6L519.3 398.5L517.1 394.8L516.8 393.7L515.5 392.5L510.7 391L509.1 387.9L507.6 383.1L505.6 382.8L496.5 384.8L492.9 384.4L487.9 386.1L486.5 386.1L485.6 385.4L485.2 384L485.4 382.2L487.8 377.8L492.1 373.9L495.1 371.8L497 369.8L504.1 358.3L497.8 355.3L498.2 353.2L504.7 342.4L516.3 338.3L522.8 338.2L525 338.5L526.3 339.1Z"]];
 const LAB=[["San José", 475.2, 420.0], ["Alajuela", 352.1, 170.0], ["Heredia", 504.7, 195.0], ["Cartago", 598.3, 380.0], ["Guanacaste", 184.7, 220.0], ["Puntarenas", 701.7, 580.0], ["Limón", 689.4, 362.5]];
-// name, province, x, y, days (0=sunday), hours, address, source, lat, lon
+// name, province, x, y, days (0=sunday), hours, address, source, lat, lon, canton, district
 const MKT=[
-["Plaza González Víquez", "San José", 486.5, 344.1, [6], "", "", "La Teja, dic. 2023", 9.9237, -84.074],
-["Pavas", "San José", 472.0, 338.0, [6], "", "", "La Teja, dic. 2023", 9.948, -84.133],
-["Lomas del Río, Pavas", "San José", 470.2, 334.9, [6], "", "", "La Teja, dic. 2023", 9.9605, -84.14],
-["Feria Verde de Aranjuez", "San José", 488.0, 340.0, [6], "7 a. m. a mediodía", "Productos orgánicos", "Agenttravel", 9.94, -84.068],
-["Hatillo", "San José", 480.1, 345.3, [0], "", "Frente al Más x Menos, Hatillo 2", "La Teja, dic. 2023", 9.919, -84.1],
-["San Sebastián", "San José", 483.8, 347.8, [6], "", "", "La Teja, dic. 2023", 9.909, -84.085],
-["Villa Olímpica, Desamparados", "San José", 486.2, 350.3, [6], "", "", "La Teja, dic. 2023", 9.899, -84.075],
-["Barrio Valencia, San Rafael Abajo", "San José", 484.5, 352.5, [6], "", "", "La Teja, dic. 2023", 9.89, -84.082],
-["San Juan de Dios, Desamparados", "San José", 483.3, 355.0, [6], "", "", "La Teja, dic. 2023", 9.88, -84.087],
-["La Capri, Desamparados", "San José", 488.5, 355.5, [0], "", "Al lado de la plaza de deportes", "La Teja, dic. 2023", 9.878, -84.066],
-["Alajuelita", "San José", 479.8, 349.8, [6], "", "Costado norte de la iglesia católica", "La Teja, dic. 2023", 9.901, -84.101],
-["La Aurora, Alajuelita", "San José", 478.1, 352.0, [6], "", "", "La Teja, dic. 2023", 9.892, -84.108],
-["Aserrí", "San José", 482.3, 359.5, [6], "", "Frente al colegio", "Junta de Ferias, lista sin fecha", 9.862, -84.091],
-["Curridabat", "San José", 496.3, 346.0, [6], "", "", "La Teja, dic. 2023", 9.916, -84.034],
-["Vargas Araya, Montes de Oca", "San José", 494.4, 340.5, [6], "", "", "La Teja, dic. 2023", 9.938, -84.042],
-["Tibás", "San José", 485.0, 335.8, [6], "", "", "La Teja, dic. 2023", 9.957, -84.08],
-["Guachipelín, Escazú", "San José", 466.3, 338.8, [0], "", "", "La Teja, dic. 2023", 9.945, -84.156],
-["Santa Ana", "San José", 459.9, 342.0, [0], "", "", "La Teja, dic. 2023", 9.932, -84.182],
-["Ciudad Colón", "San José", 445.1, 346.3, [6], "", "", "La Teja, dic. 2023", 9.915, -84.242],
-["Pérez Zeledón", "San José", 577.8, 481.8, [4], "5 a. m. a 5 p. m.", "", "La Teja, dic. 2023", 9.373, -83.703],
-["Tinamastes", "San José", 560.1, 501.3, [2], "8 a. m. a mediodía", "Salón comunal; feria orgánica", "The Costa Rica Directory", 9.295, -83.775],
-["Alajuela, Plaza Ferias", "Alajuela", 448.6, 323.0, [5, 6], "", "200 m oeste de la gasolinera Santa Anita", "La Teja, dic. 2023", 10.008, -84.228],
-["Grecia", "Alajuela", 426.9, 309.0, [5, 6], "Viernes de mediodía a 8 p. m. y sábado de 6 a. m. a mediodía", "Campo ferial, 1 km sur del parque", "Ticos.cr, 2026", 10.064, -84.316],
-["Naranjo", "Alajuela", 411.6, 300.5, [5], "", "", "La Teja, dic. 2023", 10.098, -84.378],
-["Atenas", "Alajuela", 411.4, 330.5, [5], "", "100 m sur del mercado municipal", "Junta de Ferias, lista sin fecha", 9.978, -84.379],
-["Orotina", "Alajuela", 376.0, 347.0, [5], "", "", "La Teja, dic. 2023", 9.912, -84.523],
-["Ciudad Quesada", "Alajuela", 399.6, 244.0, [4, 5], "", "", "La Teja, dic. 2023", 10.324, -84.427],
-["La Fortuna", "Alajuela", 345.9, 207.3, [5], "", "Salón comunal", "Junta de Ferias, lista sin fecha", 10.471, -84.645],
-["Cartago, El Molino", "Cartago", 522.2, 360.0, [6], "", "", "La Teja, dic. 2023", 9.86, -83.929],
-["San Rafael de Oreamuno", "Cartago", 528.8, 357.0, [6], "6 a. m. a 2 p. m.", "300 m norte de la iglesia católica", "Oreamuno Turístico", 9.872, -83.902],
-["Paraíso", "Cartago", 537.8, 365.4, [6], "", "", "La Teja, dic. 2023", 9.8383, -83.8656],
-["Llanos de Santa Lucía, Paraíso", "Cartago", 533.8, 364.0, [0], "", "", "La Teja, dic. 2023", 9.844, -83.882],
-["Tejar", "Cartago", 518.7, 363.8, [6], "", "", "La Teja, dic. 2023", 9.845, -83.943],
-["Tres Ríos", "Cartago", 507.9, 348.3, [6], "", "", "La Teja, dic. 2023", 9.907, -83.987],
-["Villas de Ayarco", "Cartago", 502.7, 345.8, [6], "", "", "La Teja, dic. 2023", 9.917, -84.008],
-["Heredia, centro", "Heredia", 475.2, 326.8, [5, 6], "", "Avenida 14", "La Teja, dic. 2023", 9.993, -84.12],
-["Belén", "Heredia", 458.9, 330.0, [6], "", "", "La Teja, dic. 2023", 9.98, -84.186],
-["Santo Domingo", "Heredia", 482.6, 330.0, [6], "", "", "La Teja, dic. 2023", 9.98, -84.09],
-["San Luis de Santo Domingo", "Heredia", 496.8, 323.0, [0], "", "", "La Teja, dic. 2023", 10.008, -84.032],
-["San Rafael de Heredia", "Heredia", 479.8, 321.8, [0], "", "", "La Teja, dic. 2023", 10.013, -84.101],
-["San Isidro de Heredia", "Heredia", 490.9, 320.5, [0], "", "", "La Teja, dic. 2023", 10.018, -84.056],
-["Liberia", "Guanacaste", 150.2, 166.3, [4], "5 a. m. a 6 p. m.", "", "La Teja, dic. 2023", 10.635, -85.44],
-["Sámara", "Guanacaste", 128.3, 354.5, [6], "7 a. m. a 2 p. m.", "", "La Teja, dic. 2023", 9.882, -85.529],
-["Tamarindo", "Guanacaste", 52.4, 250.3, [6], "8 a. m. a 1 p. m.", "Al lado de la terminal de buses", "Agenttravel", 10.299, -85.837],
-["Barranca", "Puntarenas", 328.7, 327.5, [5], "", "Polideportivo Lepanteño Moraga", "La Teja, dic. 2023", 9.99, -84.715],
-["Esparza", "Puntarenas", 341.0, 326.5, [5, 6], "", "", "La Teja, dic. 2023", 9.994, -84.665],
-["Jicaral", "Puntarenas", 233.9, 363.5, [5], "", "Plazoleta junto al parquecito", "Junta de Ferias, lista sin fecha", 9.846, -85.1],
-["Jacó", "Puntarenas", 349.9, 421.3, [4, 5], "Jueves de 9 a. m. a 9 p. m. y viernes de 6 a 11 a. m.", "Parque central", "The Costa Rica Directory", 9.615, -84.629],
-["Quepos", "Puntarenas", 464.8, 467.3, [6], "", "", "La Teja, dic. 2023", 9.431, -84.162],
-["San Vito", "Puntarenas", 758.1, 619.8, [5], "", "100 m norte del parque", "Junta de Ferias, lista sin fecha", 8.821, -82.971],
-["Ciudad Neily", "Puntarenas", 764.9, 662.5, [6], "", "", "La Teja, dic. 2023", 8.65, -82.943],
-["Guápiles", "Limón", 557.2, 271.3, [6], "", "Al lado del edificio de Mucap", "Junta de Ferias, lista sin fecha", 10.215, -83.787],
-["Limón, centro", "Limón", 741.6, 326.8, [5, 6], "", "Barrio San Juan, frente al cementerio", "Junta de Ferias, lista sin fecha", 9.993, -83.038]];
+["Plaza González Víquez", "San José", 486.5, 344.1, [6], "", "", "La Teja, dic. 2023", 9.9237, -84.074, "San José", "Catedral"],
+["Pavas", "San José", 472.0, 338.0, [6], "", "", "La Teja, dic. 2023", 9.948, -84.133, "San José", "Pavas"],
+["Lomas del Río, Pavas", "San José", 470.2, 334.9, [6], "", "", "La Teja, dic. 2023", 9.9605, -84.14, "San José", "Uruca"],
+["Feria Verde de Aranjuez", "San José", 488.0, 340.0, [6], "7 a. m. a mediodía", "Productos orgánicos", "Agenttravel", 9.94, -84.068, "San José", "Carmen"],
+["Hatillo", "San José", 480.1, 345.3, [0], "", "Frente al Más x Menos, Hatillo 2", "La Teja, dic. 2023", 9.919, -84.1, "San José", "Hatillo"],
+["San Sebastián", "San José", 483.8, 347.8, [6], "", "", "La Teja, dic. 2023", 9.909, -84.085, "San José", "San Sebastián"],
+["Villa Olímpica, Desamparados", "San José", 486.2, 350.3, [6], "", "", "La Teja, dic. 2023", 9.899, -84.075, "Desamparados", "Desamparados"],
+["Barrio Valencia, San Rafael Abajo", "San José", 484.5, 352.5, [6], "", "", "La Teja, dic. 2023", 9.89, -84.082, "Desamparados", "San Rafael Abajo"],
+["San Juan de Dios, Desamparados", "San José", 483.3, 355.0, [6], "", "", "La Teja, dic. 2023", 9.88, -84.087, "Desamparados", "San Juan de Dios"],
+["La Capri, Desamparados", "San José", 488.5, 355.5, [0], "", "Al lado de la plaza de deportes", "La Teja, dic. 2023", 9.878, -84.066, "Desamparados", "San Miguel"],
+["Alajuelita", "San José", 479.8, 349.8, [6], "", "Costado norte de la iglesia católica", "La Teja, dic. 2023", 9.901, -84.101, "Alajuelita", "Alajuelita"],
+["La Aurora, Alajuelita", "San José", 478.1, 352.0, [6], "", "", "La Teja, dic. 2023", 9.892, -84.108, "Alajuelita", "San Josecito"],
+["Aserrí", "San José", 482.3, 359.5, [6], "", "Frente al colegio", "Junta de Ferias, lista sin fecha", 9.862, -84.091, "Aserrí", "Aserrí"],
+["Curridabat", "San José", 496.3, 346.0, [6], "", "", "La Teja, dic. 2023", 9.916, -84.034, "Curridabat", "Curridabat"],
+["Vargas Araya, Montes de Oca", "San José", 494.4, 340.5, [6], "", "", "La Teja, dic. 2023", 9.938, -84.042, "Montes de Oca", "San Pedro"],
+["Tibás", "San José", 485.0, 335.8, [6], "", "", "La Teja, dic. 2023", 9.957, -84.08, "Tibás", "San Juan"],
+["Guachipelín, Escazú", "San José", 466.3, 338.8, [0], "", "", "La Teja, dic. 2023", 9.945, -84.156, "Escazú", "San Rafael"],
+["Santa Ana", "San José", 459.9, 342.0, [0], "", "", "La Teja, dic. 2023", 9.932, -84.182, "Santa Ana", "Santa Ana"],
+["Ciudad Colón", "San José", 445.1, 346.3, [6], "", "", "La Teja, dic. 2023", 9.915, -84.242, "Mora", "Colón"],
+["Pérez Zeledón", "San José", 577.8, 481.8, [4], "5 a. m. a 5 p. m.", "", "La Teja, dic. 2023", 9.373, -83.703, "Pérez Zeledón", "San Isidro de El General"],
+["Tinamastes", "San José", 560.1, 501.3, [2], "8 a. m. a mediodía", "Salón comunal; feria orgánica", "The Costa Rica Directory", 9.295, -83.775, "Pérez Zeledón", "Barú"],
+["Alajuela, Plaza Ferias", "Alajuela", 448.6, 323.0, [5, 6], "", "200 m oeste de la gasolinera Santa Anita", "La Teja, dic. 2023", 10.008, -84.228, "Alajuela", "San José"],
+["Grecia", "Alajuela", 426.9, 309.0, [5, 6], "Viernes de mediodía a 8 p. m. y sábado de 6 a. m. a mediodía", "Campo ferial, 1 km sur del parque", "Ticos.cr, 2026", 10.064, -84.316, "Grecia", "Grecia"],
+["Naranjo", "Alajuela", 411.6, 300.5, [5], "", "", "La Teja, dic. 2023", 10.098, -84.378, "Naranjo", "Naranjo"],
+["Atenas", "Alajuela", 411.4, 330.5, [5], "", "100 m sur del mercado municipal", "Junta de Ferias, lista sin fecha", 9.978, -84.379, "Atenas", "Atenas"],
+["Orotina", "Alajuela", 376.0, 347.0, [5], "", "", "La Teja, dic. 2023", 9.912, -84.523, "Orotina", "Orotina"],
+["Ciudad Quesada", "Alajuela", 399.6, 244.0, [4, 5], "", "", "La Teja, dic. 2023", 10.324, -84.427, "San Carlos", "Quesada"],
+["La Fortuna", "Alajuela", 345.9, 207.3, [5], "", "Salón comunal", "Junta de Ferias, lista sin fecha", 10.471, -84.645, "San Carlos", "La Fortuna"],
+["Cartago, El Molino", "Cartago", 522.2, 360.0, [6], "", "", "La Teja, dic. 2023", 9.86, -83.929, "Cartago", "Occidental"],
+["San Rafael de Oreamuno", "Cartago", 528.8, 357.0, [6], "6 a. m. a 2 p. m.", "300 m norte de la iglesia católica", "Oreamuno Turístico", 9.872, -83.902, "Oreamuno", "San Rafael"],
+["Paraíso", "Cartago", 537.8, 365.4, [6], "", "", "La Teja, dic. 2023", 9.8383, -83.8656, "Paraíso", "Paraíso"],
+["Llanos de Santa Lucía, Paraíso", "Cartago", 533.8, 364.0, [0], "", "", "La Teja, dic. 2023", 9.844, -83.882, "Paraíso", "Llanos de Santa Lucía"],
+["Tejar", "Cartago", 518.7, 363.8, [6], "", "", "La Teja, dic. 2023", 9.845, -83.943, "El Guarco", "El Tejar"],
+["Tres Ríos", "Cartago", 507.9, 348.3, [6], "", "", "La Teja, dic. 2023", 9.907, -83.987, "La Unión", "Tres Ríos"],
+["Villas de Ayarco", "Cartago", 502.7, 345.8, [6], "", "", "La Teja, dic. 2023", 9.917, -84.008, "La Unión", "San Juan"],
+["Heredia, centro", "Heredia", 475.2, 326.8, [5, 6], "", "Avenida 14", "La Teja, dic. 2023", 9.993, -84.12, "Heredia", "Heredia"],
+["Belén", "Heredia", 458.9, 330.0, [6], "", "", "La Teja, dic. 2023", 9.98, -84.186, "Belén", "San Antonio"],
+["Santo Domingo", "Heredia", 482.6, 330.0, [6], "", "", "La Teja, dic. 2023", 9.98, -84.09, "Santo Domingo", "Santo Domingo"],
+["San Luis de Santo Domingo", "Heredia", 496.8, 323.0, [0], "", "", "La Teja, dic. 2023", 10.008, -84.032, "Santo Domingo", "Pará"],
+["San Rafael de Heredia", "Heredia", 479.8, 321.8, [0], "", "", "La Teja, dic. 2023", 10.013, -84.101, "San Rafael", "San Rafael"],
+["San Isidro de Heredia", "Heredia", 490.9, 320.5, [0], "", "", "La Teja, dic. 2023", 10.018, -84.056, "San Isidro", "San Isidro"],
+["Liberia", "Guanacaste", 150.2, 166.3, [4], "5 a. m. a 6 p. m.", "", "La Teja, dic. 2023", 10.635, -85.44, "Liberia", "Liberia"],
+["Sámara", "Guanacaste", 128.3, 354.5, [6], "7 a. m. a 2 p. m.", "", "La Teja, dic. 2023", 9.882, -85.529, "Nicoya", "Sámara"],
+["Tamarindo", "Guanacaste", 52.4, 250.3, [6], "8 a. m. a 1 p. m.", "Al lado de la terminal de buses", "Agenttravel", 10.299, -85.837, "Santa Cruz", "Tamarindo"],
+["Barranca", "Puntarenas", 328.7, 327.5, [5], "", "Polideportivo Lepanteño Moraga", "La Teja, dic. 2023", 9.99, -84.715, "Puntarenas", "Barranca"],
+["Esparza", "Puntarenas", 341.0, 326.5, [5, 6], "", "", "La Teja, dic. 2023", 9.994, -84.665, "Esparza", "Espíritu Santo"],
+["Jicaral", "Puntarenas", 233.9, 363.5, [5], "", "Plazoleta junto al parquecito", "Junta de Ferias, lista sin fecha", 9.846, -85.1, "Puntarenas", "Lepanto"],
+["Jacó", "Puntarenas", 349.9, 421.3, [4, 5], "Jueves de 9 a. m. a 9 p. m. y viernes de 6 a 11 a. m.", "Parque central", "The Costa Rica Directory", 9.615, -84.629, "Garabito", "Jacó"],
+["Quepos", "Puntarenas", 464.8, 467.3, [6], "", "", "La Teja, dic. 2023", 9.431, -84.162, "Quepos", "Quepos"],
+["San Vito", "Puntarenas", 758.1, 619.8, [5], "", "100 m norte del parque", "Junta de Ferias, lista sin fecha", 8.821, -82.971, "Coto Brus", "San Vito"],
+["Ciudad Neily", "Puntarenas", 764.9, 662.5, [6], "", "", "La Teja, dic. 2023", 8.65, -82.943, "Corredores", "Corredor"],
+["Guápiles", "Limón", 557.2, 271.3, [6], "", "Al lado del edificio de Mucap", "Junta de Ferias, lista sin fecha", 10.215, -83.787, "Pococí", "Guápiles"],
+["Limón, centro", "Limón", 741.6, 326.8, [5, 6], "", "Barrio San Juan, frente al cementerio", "Junta de Ferias, lista sin fecha", 9.993, -83.038, "Limón", "Limón"]];
 // product, type, [price, unit, date label, iso date], index jan..dec
 const PRD=[
 ["Aguacate Hass (nacional)", "f", [2410, "kg", "set. 2026", "2026-09-04"], [0.9845, 1.0133, 1.077, 1.2168, 1.1988, 1.0448, 0.973, 0.9252, 0.9215, 0.9161, 0.915, 0.9202]],
@@ -1076,7 +1099,7 @@ const RISE=[
         const norm = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
         let query = "",
           here = null;
-        const matches = (m) => !query || norm(`${m[0]} ${m[6]} ${m[1]}`).includes(query);
+        const matches = (m) => !query || norm(`${m[0]} ${m[6]} ${m[1]} ${m[10]} ${m[11]}`).includes(query);
         const km = (m) => {
           const r = Math.PI / 180,
             a =
@@ -1085,6 +1108,13 @@ const RISE=[
           return 2 * 6371 * Math.asin(Math.sqrt(a));
         };
         const money = (x) => "₡" + Math.round(x).toLocaleString("es-CR");
+        // "Distrito Catedral, San José" without repeating names (Liberia, Liberia)
+        const place = (m) =>
+          [m[11] == m[10] ? "" : `distrito ${m[11]}`, `cantón ${m[10]}`, m[1] == m[10] ? "" : m[1]]
+            .filter(Boolean)
+            .join(", ")
+            .replace(/^./, (c) => c.toUpperCase());
+        const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
         const days = (l) => {
           const s = l.map((d) => D[d].toLowerCase()).join(" y ");
           return s[0].toUpperCase() + s.slice(1);
@@ -1180,9 +1210,12 @@ const RISE=[
             .sort((a, b) => (here ? km(a[0]) - km(b[0]) : a[0][0].localeCompare(b[0][0], "es")))
             .map(
               ([m, i]) =>
-                `<li id="m${i}" data-i="${i}" tabindex="0" class="${i == dot ? "sel" : ""}"><b>${m[0]}</b>${here ? ` <span class="km">· a ${Math.round(km(m))} km</span>` : ""}<span>${days(m[4])}. ${(m[5] || "Horario por confirmar").replace(/\.$/, "")}.${m[6] ? " " + m[6] : ""}</span><small>${p ? "" : m[1] + ". "}Fuente: ${m[7]}</small></li>`,
+                `<li id="m${i}" data-i="${i}" tabindex="0" class="${i == dot ? "sel" : ""}"><b>${m[0]}</b>${here ? ` <span class="km">· a ${Math.round(km(m))} km</span>` : ""}<span>${days(m[4])}. ${(m[5] || "Horario por confirmar").replace(/\.$/, "")}.${m[6] ? " " + m[6] : ""}</span><small>${place(m)}. Fuente: ${m[7]}</small></li>`,
             )
             .join("");
+          if (!$("list").children.length && query)
+            $("list").innerHTML =
+              `<li class="empty"><b>No encontramos ferias con «${esc($("q").value.trim())}»</b><span>Puede que la feria no esté en el mapa todavía, o que esté en otro distrito.</span><span class="acts"><button type="button" data-act="near">📍 Ver las más cercanas</button><button type="button" data-act="all">Ver todas</button></span></li>`;
         }
         const pin = (p) => {
           pinned = p || null;
@@ -1231,18 +1264,18 @@ const RISE=[
           $("m" + dot).focus();
         };
         $("list").onclick = (e) => {
-          const li = e.target.closest("li");
+          const li = e.target.closest("li[data-i]");
           if (li) pick(li);
         };
         $("list").onkeydown = (e) => {
-          const li = e.target.closest("li");
+          const li = e.target.closest("li[data-i]");
           if (li && (e.key == "Enter" || e.key == " ")) {
             e.preventDefault();
             pick(li);
           }
         };
         $("list").onpointerover = (e) => {
-          const li = e.target.closest("li");
+          const li = e.target.closest("li[data-i]");
           dots.forEach((c, i) => c.classList.toggle("hot", !!li && i == +li.dataset.i));
         };
         $("list").onpointerleave = () => dots.forEach((c) => c.classList.remove("hot"));
@@ -1440,7 +1473,7 @@ const RISE=[
           const b = e.target.closest("button");
           if (!b) return;
           chosen = +b.dataset.i;
-          if (!qty[chosen]) qty[chosen] = 1;
+          qty[chosen] = Math.min(50, qty[chosen] + 1);
           basket();
         };
         document.querySelector(".keys.ops").onclick = (e) => {
@@ -1463,6 +1496,14 @@ const RISE=[
           dot = -1;
           paint();
         };
+        $("list").addEventListener("click", (e) => {
+          const act = e.target.closest("[data-act]")?.dataset.act;
+          if (!act) return;
+          $("q").value = "";
+          query = "";
+          if (act == "near") $("near").click();
+          else paint();
+        });
         $("near").onclick = () => {
           const msg = $("nearmsg");
           if (!navigator.geolocation) return (msg.textContent = "Este navegador no permite ubicarle.");

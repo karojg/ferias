@@ -36,6 +36,8 @@
 
 **Market hours (searched 2026-12-30).** No official list with hours found (Junta Nacional de Ferias, CNP, municipalities). Only travel guides, which contradict each other (e.g. Zapote: Saturday 5 a.m.–1 p.m. in one guide, Sunday in another). Not added. According to [The Tico Times (June 2026)](https://ticotimes.net/2026/06/17/farmers-markets-the-best-place-to-buy-local), deferia.cr no longer works and recommends asking each municipality. Zapote is not in `markets.csv`.
 
+**Canton and district (2026-12-30).** `canton`, `district` and `area_source` in `markets.csv` come from `scripts/add_areas.py`, which looks up each market's approximate coordinates in the official district boundaries of the Instituto Geográfico Nacional (SNIT WFS `IGN_5_CO:limitedistrital_5k`). Because the coordinates mark the town, not the entrance, a market near a boundary can land in the neighbouring district: "Lomas del Río, Pavas" comes out as Uruca. Neighbourhoods (barrios) such as Zapote have no official boundary in this layer, so a search for "zapote" still finds nothing.
+
 **Language.** `markets.csv` hours, addresses and source labels are now in Spanish (2026-12-30).
 
 **Display names.** "¿Subió?" uses the CNP product names as they come (Cebolla, Yuca parafinada…).
