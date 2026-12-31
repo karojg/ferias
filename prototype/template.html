@@ -6,24 +6,30 @@
     <title>Farmers' markets</title>
     <meta
       name="claude:search"
-      content="Prototype map of Costa Rica's farmers' markets (ferias del agricultor). Hovering over a province shows its markets, with a day filter; below, pick a month or a product to see what is in season and its suggested price. Cream map on dark green with mango and tomato. Also: ferias, seasonal produce calendar."
+      content="Prototype map of Costa Rica's farmers' markets (ferias del agricultor). Hovering over a province shows its markets, with a day filter; below, pick a month or a product to see what is in season and its suggested price. Farmers' market poster look: kale green, cream, carrot, sweet corn and tomato, with hand-cut shapes. Also: ferias, seasonal produce calendar."
     />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Grandstander:wght@800&family=Figtree:wght@400;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Figtree:wght@400;600;700&display=swap"
     />
     <style>
       :root {
         color-scheme: light dark;
-        --bg: light-dark(#fff, #0c2418);
-        --ink: light-dark(#14301f, #f3f1dc);
-        --sub: light-dark(#4b6152, #b5c7b2);
-        --line: light-dark(#d6dfd3, #2b4b38);
-        --leaf: light-dark(#1f7d3f, #6fd08a);
-        --tomato: light-dark(#c62f18, #ff8a70);
-        --mango: #ffb524;
-        --sea: #12402b;
-        --cream: #f6eccb;
+        /* farmers' market palette */
+        --kale: #283c21;
+        --herb: #4e7a45;
+        --endive: #b5bc76;
+        --cream: #f7e3c4;
+        --sprout: #f8f7f2;
+        --carrot: #f7884a;
+        --corn: #f5cf6a;
+        --beet: #cc3366;
+        --bg: light-dark(var(--sprout), #1d2b17);
+        --ink: light-dark(var(--kale), var(--sprout));
+        --sub: light-dark(#55654c, #c9cfb4);
+        --line: light-dark(#dcd8c6, #3a4d31);
+        --leaf: light-dark(#3f6b37, var(--endive));
+        --tomato: light-dark(#b5120f, #ff8a70);
       }
       :root[data-theme="light"] {
         color-scheme: light;
@@ -49,24 +55,58 @@
       h2,
       h3 {
         font:
-          800 clamp(32px, 4.6vw, 48px)/1.05 Grandstander,
+          800 clamp(32px, 4.4vw, 50px)/1.05 Montserrat,
           Figtree,
           sans-serif;
         margin: 0;
+        letter-spacing: -0.02em;
         text-wrap: balance;
       }
       h2 {
-        font-size: clamp(28px, 3.8vw, 38px);
+        font-size: clamp(30px, 4vw, 42px);
       }
       h3 {
-        font-size: 22px;
+        font-size: 23px;
       }
       p {
         margin: 0;
         max-width: 68ch;
       }
       .band {
-        padding: clamp(24px, 3.6vw, 46px) max(4vw, 16px);
+        padding: clamp(32px, 4.4vw, 64px) max(4vw, 16px);
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+      }
+      /* hand-cut shapes at the edges, like a market poster */
+      .band::before,
+      .band::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        width: clamp(110px, 17vw, 250px);
+        aspect-ratio: 1.3;
+        pointer-events: none;
+      }
+      .band::before {
+        top: -6%;
+        right: -5%;
+        background: var(--blob1, transparent);
+        border-radius: 62% 38% 54% 46% / 48% 60% 40% 52%;
+        transform: rotate(-14deg);
+      }
+      .band::after {
+        bottom: -8%;
+        left: -6%;
+        background: var(--blob2, transparent);
+        border-radius: 41% 59% 35% 65% / 63% 37% 63% 37%;
+        transform: rotate(9deg);
+      }
+      @media (max-width: 640px) {
+        .band::before,
+        .band::after {
+          width: 90px;
+        }
       }
       .in {
         max-width: 1240px;
@@ -97,6 +137,7 @@
         gap: 6px;
       }
       .chips button {
+        border-radius: 999px;
         border: 2px solid currentColor;
         background: none;
         color: inherit;
@@ -115,16 +156,87 @@
   <body>
     <style>
       #map {
-        background: var(--sea);
+        background: var(--kale);
         color: var(--cream);
+        --blob1: var(--carrot);
+        --blob2: var(--herb);
       }
       #map .chips [aria-pressed="true"] {
-        background: var(--mango);
-        border-color: var(--mango);
-        color: #14301f;
+        background: var(--carrot);
+        border-color: var(--carrot);
+        color: var(--kale);
+      }
+      .filters {
+        display: grid;
+        gap: 10px;
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: #f7e3c414;
+        border: 1px solid #f7e3c433;
+      }
+      .filter {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 14px;
+      }
+      .flabel {
+        min-width: 64px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0.85;
+      }
+      #map .chips [aria-pressed="true"]::before {
+        content: "✓ ";
+      }
+      .cnt {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 0 7px;
+        border-radius: 999px;
+        font-size: 13px;
+        background: #f7e3c42e;
+      }
+      [aria-pressed="true"] .cnt {
+        background: #283c2126;
+      }
+      .mapbox {
+        position: relative;
+      }
+      .back {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        border: 0;
+        padding: 0 16px;
+        border-radius: 999px;
+        background: var(--corn);
+        color: var(--kale);
+        box-shadow: 0 2px 8px #0004;
+      }
+      .tip {
+        position: absolute;
+        width: max-content;
+        transform: translate(-50%, calc(-100% - 12px));
+        padding: 6px 12px;
+        border-radius: 10px;
+        background: var(--cream);
+        color: var(--kale);
+        font-size: 15px;
+        font-weight: 700;
+        white-space: nowrap;
+        pointer-events: none;
+        box-shadow: 0 2px 8px #0004;
+      }
+      .tip small {
+        display: block;
+        font-weight: 400;
+        font-size: 13px;
       }
       #map :focus-visible {
-        outline-color: var(--mango);
+        outline-color: var(--carrot);
       }
       .two {
         display: grid;
@@ -138,17 +250,20 @@
       }
       .t {
         fill: var(--cream);
-        stroke: var(--sea);
+        stroke: var(--kale);
         stroke-width: 1.6;
         vector-effect: non-scaling-stroke;
         cursor: pointer;
         transition: fill 0.15s;
       }
       .t.on {
-        fill: var(--mango);
+        fill: var(--corn);
+      }
+      .t.dim {
+        opacity: 0.35;
       }
       .p {
-        fill: #c62f18;
+        fill: #b5120f;
         stroke: #fff;
         stroke-width: 1.2;
         vector-effect: non-scaling-stroke;
@@ -158,19 +273,30 @@
         opacity: 0.2;
         pointer-events: none;
       }
+      .p {
+        transform-box: fill-box;
+        transform-origin: center;
+        transition: transform 0.12s;
+      }
+      .p:hover,
+      .p.hot {
+        transform: scale(1.7);
+      }
       .p.sel {
-        fill: #14301f;
+        fill: var(--corn);
+        stroke: var(--kale);
         stroke-width: 3;
+        transform: scale(1.9);
       }
       svg text {
         font:
           700 17px Figtree,
           sans-serif;
-        fill: #14301f;
+        fill: var(--kale);
         text-anchor: middle;
         pointer-events: none;
         paint-order: stroke;
-        stroke: #f6eccb;
+        stroke: var(--cream);
         stroke-width: 4px;
         stroke-linejoin: round;
       }
@@ -182,12 +308,17 @@
         max-height: clamp(300px, 46vw, 480px);
       }
       #list li {
-        border-top: 1px solid #f6eccb40;
+        border-top: 1px solid #f7e3c440;
         padding: 9px 4px;
+        cursor: pointer;
+        border-radius: 8px;
+      }
+      #list li:hover {
+        background: #f7e3c41a;
       }
       #list li.sel {
         background: var(--cream);
-        color: #14301f;
+        color: var(--kale);
         padding-inline: 10px;
         border-radius: 8px;
       }
@@ -214,25 +345,26 @@
     <section id="map" class="band">
       <div class="in">
         <h1>Where is there a farmers' market?</h1>
-        <div
-          class="chips"
-          id="days"
-          role="group"
-          aria-label="Day of the week"
-        ></div>
+        <p>Pick a day and a region, or tap a province on the map.</p>
+        <div class="filters">
+          <div class="filter">
+            <span class="flabel" id="lday">Day</span>
+            <div class="chips" id="days" role="group" aria-labelledby="lday"></div>
+          </div>
+          <div class="filter">
+            <span class="flabel" id="lreg">Region</span>
+            <div class="chips" id="provs" role="group" aria-labelledby="lreg"></div>
+          </div>
+        </div>
         <div class="two">
-          <div class="in">
+          <div class="mapbox">
             <svg
               id="svg"
               role="img"
               aria-label="Map of Costa Rica with markets by province"
             ></svg>
-            <div
-              class="chips"
-              id="provs"
-              role="group"
-              aria-label="Province"
-            ></div>
+            <button id="back" class="back" hidden>← Whole country</button>
+            <div id="tip" class="tip" hidden></div>
           </div>
           <div>
             <h2 id="ttl" aria-live="polite"></h2>
@@ -248,6 +380,10 @@
       </div>
     </section>
     <style>
+      #season {
+        --blob1: var(--beet);
+        --blob2: var(--corn);
+      }
       .sides {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -281,9 +417,9 @@
         color: var(--sub);
       }
       #months [aria-pressed="true"] {
-        background: var(--mango);
-        border-color: var(--mango);
-        color: #14301f;
+        background: var(--carrot);
+        border-color: var(--carrot);
+        color: var(--kale);
       }
       @media (max-width: 640px) {
         .sides {
@@ -291,13 +427,14 @@
         }
       }
     </style>
-    <section class="band">
+    <section id="season" class="band">
       <div class="in">
         <h2 id="tmonth"></h2>
         <div class="chips" id="months" role="group" aria-label="Month"></div>
         <p>
-          The percentage compares that month's price with the same product's
-          typical level over the year.
+          How much pricier or cheaper each product usually is in this month
+          than over the rest of the year, from Cenada wholesale prices
+          2018–2025 (PIMA). It is a seasonal pattern, not today's price.
         </p>
         <div class="sides">
           <div class="yes">
@@ -313,16 +450,18 @@
     </section>
     <style>
       #prod {
-        background: var(--mango);
-        color: #14301f;
+        background: var(--corn);
+        --blob1: var(--herb);
+        --blob2: var(--carrot);
+        color: var(--kale);
       }
       #prod .chips [aria-pressed="true"] {
-        background: #14301f;
-        border-color: #14301f;
+        background: var(--kale);
+        border-color: var(--kale);
         color: #fff;
       }
       #prod select {
-        background: #14301f;
+        background: var(--kale);
         color: #fff;
         border: 0;
         padding: 0 14px;
@@ -336,6 +475,7 @@
         align-items: center;
       }
       #bars {
+        position: relative;
         display: grid;
         grid-template-columns: repeat(12, minmax(0, 1fr));
         gap: clamp(3px, 1vw, 12px);
@@ -350,12 +490,33 @@
       }
       #bars i {
         align-self: end;
-        background: #14301f;
+        background: var(--kale);
         border-radius: 6px 6px 0 0;
         opacity: 0.45;
       }
+      #bars div:hover i,
+      #bars div:focus-visible i {
+        opacity: 1;
+      }
+      #bars div {
+        cursor: default;
+        border-radius: 6px;
+      }
+      #btip {
+        width: max-content;
+        transform: translateY(calc(-100% - 12px));
+        background: var(--kale);
+        color: var(--cream);
+        text-align: left;
+      }
+      #btip em {
+        display: block;
+        font-style: normal;
+        font-size: 13px;
+        color: var(--corn);
+      }
       #bars .min i {
-        background: #1f7d3f;
+        background: #3f6b37;
         opacity: 1;
       }
       #bars .min {
@@ -365,7 +526,9 @@
         font-size: 19px;
       }
       #foot {
-        background: var(--sea);
+        background: #3f6b37;
+        --blob1: var(--kale);
+        --blob2: var(--corn);
         color: var(--cream);
         font-size: 15px;
       }
@@ -374,6 +537,15 @@
       }
     </style>
     <style>
+      #rise {
+        background: var(--cream);
+        color: var(--kale);
+        --sub: #55654c;
+        --line: #e3caa4;
+        --tomato: #b5120f;
+        --blob1: var(--tomato);
+        --blob2: var(--endive);
+      }
       #rise table {
         width: 100%;
         border-collapse: collapse;
@@ -389,11 +561,11 @@
         font-variant-numeric: tabular-nums;
       }
       #rise .up {
-        color: #b3261e;
+        color: var(--tomato);
         font-weight: 700;
       }
       #rise .down {
-        color: #1f7d3f;
+        color: #3f6b37;
         font-weight: 700;
       }
       #rise small {
@@ -555,7 +727,11 @@
         }
         function paint() {
           const p = hover || pinned;
-          paths.forEach((c) => c.classList.toggle("on", c.dataset.p == p));
+          paths.forEach((c) => {
+            c.classList.toggle("on", c.dataset.p == p);
+            c.classList.toggle("dim", !!pinned && pinned != CV && c.dataset.p != pinned);
+          });
+          $("back").hidden = !pinned;
           dots.forEach((c, i) => {
             c.classList.toggle(
               "off",
@@ -566,7 +742,7 @@
           $("days").innerHTML = [-1, 2, 4, 5, 6, 0]
             .map(
               (d) =>
-                `<button id="d${d}" data-d="${d}" aria-pressed="${d == day}">${d < 0 ? "Every day" : D[d]}</button>`,
+                `<button id="d${d}" data-d="${d}" aria-pressed="${d == day}">${d < 0 ? "Any day" : D[d]}</button>`,
             )
             .join("");
           $("provs").innerHTML = [
@@ -576,7 +752,7 @@
           ]
             .map(
               ([k, t], i) =>
-                `<button id="p${i}" data-p="${k}" aria-pressed="${k == (pinned || "")}">${t} ${n(k)}</button>`,
+                `<button id="p${i}" data-p="${k}" aria-pressed="${k == (pinned || "")}">${t}<span class="cnt" aria-label="${markets(n(k))}">${n(k)}</span></button>`,
             )
             .join("");
           $("ttl").textContent = p || "Whole country";
@@ -587,13 +763,13 @@
               ? ""
               : p
                 ? ". Click to zoom in."
-                : ". Hover over a province or tap it.");
+                : ". Tap a province to zoom in, or a market in the list.");
           $("list").innerHTML = MKT.map((m, i) => [m, i])
             .filter(([m]) => inside(m, p) && active(m))
             .sort((a, b) => a[0][0].localeCompare(b[0][0], "es"))
             .map(
               ([m, i]) =>
-                `<li id="m${i}" class="${i == dot ? "sel" : ""}"><b>${m[0]}</b><span>${m[4].map((d) => D[d]).join(" and ")}. ${(m[5] || "Hours to be confirmed").replace(/\.$/, "")}. ${m[6]}</span><small>${p ? "" : m[1] + ". "}Source: ${m[7]}</small></li>`,
+                `<li id="m${i}" data-i="${i}" tabindex="0" class="${i == dot ? "sel" : ""}"><b>${m[0]}</b><span>${m[4].map((d) => D[d]).join(" and ")}. ${(m[5] || "Hours to be confirmed").replace(/\.$/, "")}. ${m[6]}</span><small>${p ? "" : m[1] + ". "}Source: ${m[7]}</small></li>`,
             )
             .join("");
         }
@@ -613,11 +789,52 @@
           }
         };
         $("svg").onpointerleave = () => {
+          $("tip").hidden = true;
           if (hover) {
             hover = null;
             paint();
           }
         };
+        $("svg").onpointermove = (e) => {
+          const t = e.target.dataset || {},
+            tip = $("tip");
+          if (e.pointerType == "touch" || !t.p) return (tip.hidden = true);
+          const r = e.currentTarget.parentNode.getBoundingClientRect();
+          tip.innerHTML = t.i
+            ? `${MKT[t.i][0]}<small>${MKT[t.i][4].map((d) => D[d]).join(", ")}</small>`
+            : `${t.p}<small>${markets(n(t.p))}${t.p == pinned ? "" : " · click to zoom in"}</small>`;
+          tip.style.left = e.clientX - r.left + "px";
+          tip.style.top = e.clientY - r.top + "px";
+          tip.hidden = false;
+        };
+        $("back").onclick = () => {
+          pin(null);
+          $("p0").focus();
+        };
+        document.addEventListener("keydown", (e) => {
+          if (e.key == "Escape" && pinned) pin(null);
+        });
+        const pick = (li) => {
+          dot = +li.dataset.i;
+          paint();
+          $("m" + dot).focus();
+        };
+        $("list").onclick = (e) => {
+          const li = e.target.closest("li");
+          if (li) pick(li);
+        };
+        $("list").onkeydown = (e) => {
+          const li = e.target.closest("li");
+          if (li && (e.key == "Enter" || e.key == " ")) {
+            e.preventDefault();
+            pick(li);
+          }
+        };
+        $("list").onpointerover = (e) => {
+          const li = e.target.closest("li");
+          dots.forEach((c, i) => c.classList.toggle("hot", !!li && i == +li.dataset.i));
+        };
+        $("list").onpointerleave = () => dots.forEach((c) => c.classList.remove("hot"));
         $("svg").onclick = (e) => {
           const t = e.target.dataset || {};
           if (!t.p) return;
@@ -658,7 +875,7 @@
             Math.round((p[3][month] - 1) * 100),
           ]).sort((a, b) => a[1] - b[1]);
           const row = ([p, x]) =>
-            `<div class="r"><b>${p[0]}</b><em>${Math.abs(x)}% ${x < 0 ? "cheaper" : "pricier"}</em><small>${price(p) || "No current reference price"}</small></div>`;
+            `<div class="r"><b>${p[0]}</b><em>usually ${Math.abs(x)}% ${x < 0 ? "cheaper" : "pricier"}</em>${price(p) ? `<small>Reference price: ${price(p)}</small>` : ""}</div>`;
           $("yes").innerHTML = o
             .filter((x) => x[1] < 0)
             .slice(0, 8)
@@ -679,6 +896,32 @@
             $("mo" + month).focus();
           }
         };
+        // seasonal index: 1 is the product's typical level over the year
+        const usual = (x) => {
+          const d = Math.round((x - 1) * 100);
+          return d == 0
+            ? "about its typical price"
+            : `usually ${Math.abs(d)}% ${d < 0 ? "cheaper" : "pricier"} than typical`;
+        };
+        let bars = null;
+        const showBar = (d) => {
+          const tip = $("btip");
+          if (!d || !tip) return tip && (tip.hidden = true);
+          const i = +d.dataset.i,
+            x = bars.v[i];
+          tip.innerHTML = `${M[i]}<small>${usual(x)}</small>${i == bars.k ? "<em>Best month</em>" : i == bars.c ? "<em>Priciest month</em>" : ""}`;
+          tip.hidden = false;
+          // centered on the bar, but never past the chart's edges
+          const box = $("bars").clientWidth,
+            w = tip.offsetWidth,
+            mid = d.offsetLeft + d.offsetWidth / 2;
+          tip.style.left = Math.max(0, Math.min(box - w, mid - w / 2)) + "px";
+          tip.style.top = d.firstElementChild.offsetTop + "px";
+        };
+        $("bars").onpointerover = (e) => showBar(e.target.closest("[data-i]"));
+        $("bars").onpointerleave = () => showBar(null);
+        $("bars").addEventListener("focusin", (e) => showBar(e.target.closest("[data-i]")));
+        $("bars").addEventListener("focusout", () => showBar(null));
         function product() {
           const p = PRD[$("sel").value],
             v = p[3],
@@ -688,12 +931,14 @@
             c = v.indexOf(hi);
           $("res").innerHTML =
             `Its best month is <b>${M[k]}</b> (${Math.round((1 - lo) * 100)}% below typical) and the priciest is ${M[c]} (${Math.round((hi - 1) * 100)}% above). ${price(p) ? "Suggested price: " + price(p) + "." : "No current reference price."}`;
-          $("bars").innerHTML = v
-            .map(
-              (x, i) =>
-                `<div class="${i == k ? "min" : ""}" title="${M[i]}: ${Math.round((x - 1) * 100)}%"><i style="height:${(x / hi) * 100}%"></i>${M[i].slice(0, 3)}</div>`,
-            )
-            .join("");
+          $("bars").innerHTML =
+            v
+              .map(
+                (x, i) =>
+                  `<div class="${i == k ? "min" : ""}" data-i="${i}" tabindex="0" aria-label="${M[i]}: ${usual(x)}"><i style="height:${(x / hi) * 100}%"></i>${M[i].slice(0, 3)}</div>`,
+              )
+              .join("") + `<div id="btip" class="tip" hidden></div>`;
+          bars = { v, k, c };
         }
         function fill(kind) {
           const cur = $("sel").value || PRD.findIndex((p) => p[0] == "Carrot"),
