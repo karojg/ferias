@@ -373,6 +373,56 @@
         font-size: 26px;
       }
     </style>
+    <style>
+      #rise table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 17px;
+      }
+      #rise th,
+      #rise td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--line);
+      }
+      #rise td.n {
+        font-variant-numeric: tabular-nums;
+      }
+      #rise .up {
+        color: #b3261e;
+        font-weight: 700;
+      }
+      #rise .down {
+        color: #1f7d3f;
+        font-weight: 700;
+      }
+      #rise small {
+        color: var(--sub);
+      }
+    </style>
+    <section id="rise" class="band">
+      <div class="in">
+        <h2>Did it go up?</h2>
+        <p>
+          Average price at ferias, per kg, from the CNP's monthly national prices.
+          The CNP file does not state the unit; ¢/kg is inferred (see the data notes).
+        </p>
+        <div style="overflow-x: auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Feria price</th>
+                <th>Month</th>
+                <th>vs. month before</th>
+                <th>vs. a year before</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
     <section id="prod" class="band">
       <div class="in">
         <div class="head">
@@ -402,6 +452,13 @@
             >PIMA 2026 calendar</a
           >, with Cenada wholesale prices from 2018 to 2025. It is a trend, not
           a forecast.
+        </p>
+        <p>
+          Did it go up:
+          <a href="https://www.cnp.go.cr/sim/Precios_Nac_Mensuales.aspx"
+            >CNP monthly national prices</a
+          >, feria column, one file per product. Published with a delay of a few
+          months; a price older than 6 months is not shown.
         </p>
         <p>
           Prices: CNP suggested price lists for August 15–17, 2025 and September
@@ -453,8 +510,13 @@
           (p == CV && m[2] > 395 && m[2] < 600 && m[3] > 285 && m[3] < 435);
         const n = (p) => MKT.filter((m) => inside(m, p) && active(m)).length;
         const markets = (x) => x + (x == 1 ? " market" : " markets");
+        // a reference price older than this many months is not shown
+        const MAX_AGE = 6,
+          TODAY = new Date(),
+          age = (iso) =>
+            (TODAY.getFullYear() - +iso.slice(0, 4)) * 12 + TODAY.getMonth() + 1 - +iso.slice(5, 7);
         const price = (p) =>
-          p[2]
+          p[2] && age(p[2][3]) <= MAX_AGE
             ? `₡${String(p[2][0]).replace(/\B(?=(\d{3})+$)/g, ",")} per ${p[2][1]} (CNP, ${p[2][2]})`
             : "";
         // the map is drawn once; after that only classes and framing change
@@ -596,7 +658,7 @@
             Math.round((p[3][month] - 1) * 100),
           ]).sort((a, b) => a[1] - b[1]);
           const row = ([p, x]) =>
-            `<div class="r"><b>${p[0]}</b><em>${Math.abs(x)}% ${x < 0 ? "cheaper" : "pricier"}</em><small>${price(p) || "No suggested price"}</small></div>`;
+            `<div class="r"><b>${p[0]}</b><em>${Math.abs(x)}% ${x < 0 ? "cheaper" : "pricier"}</em><small>${price(p) || "No current reference price"}</small></div>`;
           $("yes").innerHTML = o
             .filter((x) => x[1] < 0)
             .slice(0, 8)
@@ -625,7 +687,7 @@
             k = v.indexOf(lo),
             c = v.indexOf(hi);
           $("res").innerHTML =
-            `Its best month is <b>${M[k]}</b> (${Math.round((1 - lo) * 100)}% below typical) and the priciest is ${M[c]} (${Math.round((hi - 1) * 100)}% above). ${p[2] ? "Suggested price: " + price(p) + "." : "We did not find a suggested price."}`;
+            `Its best month is <b>${M[k]}</b> (${Math.round((1 - lo) * 100)}% below typical) and the priciest is ${M[c]} (${Math.round((hi - 1) * 100)}% above). ${price(p) ? "Suggested price: " + price(p) + "." : "No current reference price."}`;
           $("bars").innerHTML = v
             .map(
               (x, i) =>
@@ -653,6 +715,19 @@
           }
         };
         $("sel").onchange = product;
+        const pct = (a, b) => {
+          if (!b) return "<small>No data</small>";
+          const x = Math.round((a / b - 1) * 100);
+          return x == 0
+            ? "Same"
+            : `<span class="${x > 0 ? "up" : "down"}">${x > 0 ? "▲ +" : "▼ "}${x}%</span>`;
+        };
+        const money = (x) => "₡" + String(x).replace(/\B(?=(\d{3})+$)/g, ",");
+        $("rows").innerHTML = RISE.map(([n, m, x, prev, ago, jump]) =>
+          age(m) > MAX_AGE
+            ? `<tr><td>${n}</td><td colspan="4"><small>No current reference prices</small></td></tr>`
+            : `<tr><td>${n}</td><td class="n">${money(x)}/kg</td><td>${M[+m.slice(5) - 1]} ${m.slice(0, 4)}</td><td class="n">${pct(x, prev)}${jump ? " <small>(unusual change)</small>" : ""}</td><td class="n">${pct(x, ago)}</td></tr>`,
+        ).join("");
         frame();
         paint();
         season();

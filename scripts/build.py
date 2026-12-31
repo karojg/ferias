@@ -57,11 +57,32 @@ markets = [[m["name"], m["province"], *point(float(m["lon_approx"]), float(m["la
             [DAYS.index(d) for d in m["days"].split("|")], m["hours"], m["address"], m["source"]]
            for m in rows("markets.csv")]
 prices = {p["product"]: [int(p["price_colones"]), p["unit"],
-                         f'{MONTHS[int(p["from"][5:7]) - 1].capitalize()}. {p["from"][:4]}']
+                         f'{MONTHS[int(p["from"][5:7]) - 1].capitalize()}. {p["from"][:4]}', p["from"]]
           for p in rows("suggested_prices.csv")}
 products = [[s["product"], s["type"][0], prices.get(s["product"], 0), [float(s[m]) for m in MONTHS]]
             for s in rows("season_2026.csv")]
 labels = [[n, *point(lo, la)] for n, (la, lo) in LABELS.items()]
+NAMES = {"Cebolla": "Onion", "Jengibre": "Ginger", "Papa": "Potato", "Tiquisque": "Tiquisque (malanga)",
+         "Tomate": "Tomato", "Yuca": "Cassava", "Zanahoria": "Carrot",
+         "Yuca parafinada": "waxed", "Yuca sin parafina": "unwaxed"}
+
+
+def rises():
+    """Latest CNP feria price per product, with the previous month and the same month a year before."""
+    series = {}
+    for r in rows("feria_prices_monthly.csv"):
+        if r["ferias"]:
+            series.setdefault((r["product"], r["variety"]), {})[r["month"]] = (float(r["ferias"]), r["note"])
+    out = []
+    for (prod, var), s in sorted(series.items()):
+        last = max(s)
+        y, m = int(last[:4]), int(last[5:])
+        prev = f"{y - (m == 1)}-{(m - 2) % 12 + 1:02d}"
+        ago = f"{y - 1}-{m:02d}"
+        name = NAMES.get(prod, prod) + (f" ({NAMES.get(var, var)})" if var else "")
+        out.append([name, last, round(s[last][0]), round(s[prev][0]) if prev in s else 0,
+                    round(s[ago][0]) if ago in s else 0, "jump" in s[last][1]])
+    return out
 
 
 def lines(xs):
@@ -70,7 +91,9 @@ def lines(xs):
 
 data = (f"const PROV=[\n{lines(provinces())}];\nconst LAB={json.dumps(labels, ensure_ascii=False)};\n"
         f"// name, province, x, y, days (0=sunday), hours, address, source\nconst MKT=[\n{lines(markets)}];\n"
-        f"// product, type, [price, unit, date], index jan..dec\nconst PRD=[\n{lines(products)}];")
+        f"// product, type, [price, unit, date label, iso date], index jan..dec\nconst PRD=[\n{lines(products)}];\n"
+        f"// CNP monthly feria price: product, month, price, previous month, same month a year before, unusual jump\n"
+        f"const RISE=[\n{lines(rises())}];")
 html = (R / "prototype/template.html").read_text(encoding="utf-8").replace("/*DATA*/", data)
 (R / "prototype/index.html").write_text(html, encoding="utf-8")
 print(f"{len(markets)} markets, {len(products)} products, {len(prices)} prices")

@@ -123,6 +123,35 @@ def parse(product, url):
     return rows
 
 
+HARD = 5  # a month-over-month change bigger than this stops the run
+FLAG = 2  # bigger than this is kept but marked "jump" in the note column
+
+
+def validate(rows):
+    """Stops on impossible data; marks unusual feria changes. Returns the flagged rows."""
+    flagged, prev, seen = [], {}, set()
+    for r in rows:  # sorted by product, variety, month
+        key = (r["product"], r["variety"])
+        if key + (r["month"],) in seen:
+            fail(f"{key} {r['month']}: duplicated month.")
+        seen.add(key + (r["month"],))
+        for k in MARKET_COLS:
+            if r[k] and float(r[k]) <= 0:
+                fail(f"{key} {r['month']}: {k} price is {r[k]}.")
+        if not r["ferias"]:
+            continue
+        x = float(r["ferias"])
+        if key in prev:
+            ratio = x / prev[key][1]
+            if ratio > HARD or ratio < 1 / HARD:
+                fail(f"{key}: feria price went from {prev[key][1]:g} ({prev[key][0]}) to {x:g} ({r['month']}).")
+            if ratio > FLAG or ratio < 1 / FLAG:
+                r["note"] = " ".join(filter(None, [r["note"], "jump"]))
+                flagged.append(f"{key[0]} {key[1]} {prev[key][0]} -> {r['month']}: {prev[key][1]:g} -> {x:g}".replace("  ", " "))
+        prev[key] = (r["month"], x)
+    return flagged
+
+
 def main():
     files = product_files()
     if not files:
@@ -137,6 +166,10 @@ def main():
         feria = [r["month"] for r in got if r["ferias"]]
         print(f"{product}: {len(got)} rows, latest feria price {max(feria) if feria else 'none'}")
     rows.sort(key=lambda r: (r["product"], r["variety"], r["month"]))
+    flagged = validate(rows)
+    if flagged:
+        print(f"{len(flagged)} unusual feria changes (more than {FLAG}x), kept and marked 'jump':")
+        print("\n".join("  " + f for f in flagged))
     with open(OUT, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["product", "variety", "month", *MARKET_COLS,
                                           "note", "unit", "source", "downloaded"])

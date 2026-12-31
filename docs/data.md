@@ -28,4 +28,10 @@
 
 **Provinces.** Natural Earth, public domain.
 
-To do: review the terms of use of each source.
+**Terms of use (reviewed 2026-12-30).**
+- No terms of use or license found on cnp.go.cr or pima.go.cr (web search and site pages). Not finding them is not the same as permission.
+- Both are public institutions. Costa Rica's open public data decree ([Decreto 40199-MP](https://leap.unep.org/en/countries/cr/national-legislation/decreto-no-40199-mp-apertura-de-datos-publicos)) asks institutions to publish public data openly; the exact reuse wording was not confirmed.
+- Meanwhile: always cite the source and date, link to the original file, download politely (once a month, identifying User-Agent), and ask CNP to confirm reuse and the unit.
+- La Teja and other news media: used only to locate data, never republished.
+
+**Display names.** "Did it go up?" uses English names for the CNP products (Cebolla = Onion, Yuca parafinada = waxed cassava, etc.); the mapping is in `scripts/build.py`.

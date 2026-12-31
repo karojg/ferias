@@ -47,10 +47,15 @@ Phase 0 starts with a prototype instead of interviews. Reason: I am user 0 and I
 
 **Done:** `scripts/fetch_prices.py` downloads the 7 CSVs into `data/feria_prices_monthly.csv` (#1).
 
+**Done (2026-12-30, later):**
+- "Did it go up?" section in the prototype (#3): latest feria price, change vs. the month before and vs. a year before. Older than 6 months: "No current reference prices". The same rule now hides old suggested prices in the season view.
+- Validation (#2): stops on zero/negative prices, duplicated months or a change above 5x; marks changes above 2x as "jump" (13 in the history, none recent).
+- Terms of use reviewed: none found; see `docs/data.md`.
+
 **Next:**
-1. Show "did it go up?" in the prototype with the rules above (#3).
-2. Show the prototype to 2 people (Phase 0).
-3. Review the terms of use of CNP and PIMA.
+1. Send the email to CNP (reuse and unit, #4).
+2. Show the prototype to 2 people (Phase 0) and write the go/no-go page.
+3. Run `fetch_prices.py` again in late January: by February the July data turns 7 months old and stops showing.
 
 ## Now: prototype, one feature at a time
 
